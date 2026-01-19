@@ -21,6 +21,7 @@ type Card = z.infer<typeof CardSchema>;
 
 interface Env {
   CARDS: KVNamespace;
+  API_SECRET: string;
 }
 
 const app = new Hono<{ Bindings: Env }>();
@@ -29,11 +30,20 @@ const app = new Hono<{ Bindings: Env }>();
 app.use('*', cors({
   origin: '*',
   allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowHeaders: ['Content-Type', 'Authorization'],
+  allowHeaders: ['Content-Type', 'Authorization', 'x-api-secret'],
   exposeHeaders: ['Content-Length'],
   maxAge: 600,
   credentials: true,
 }));
+
+// Auth Middleware
+app.use('*', async (c, next) => {
+  const secret = c.req.header('x-api-secret');
+  if (!secret || secret !== c.env.API_SECRET) {
+    return c.json({ error: 'Unauthorized' }, 401);
+  }
+  await next();
+});
 
 // Add a health check route
 app.get('/', (c) => c.json({ status: 'ok' }));
@@ -63,7 +73,6 @@ app.get('/cards/:userId', async (c) => {
       return c.json({ error: 'userId path parameter is required' }, 400);
     }
 
-    console.log(`Fetching cards for user: ${userId}`);
     const prefix = `${userId}:`;
     const list = await c.env.CARDS.list({ prefix });
     const cards: Card[] = [];
@@ -84,7 +93,6 @@ app.get('/cards/:userId', async (c) => {
       }
     }
 
-    console.log(`Found ${cards.length} cards for user ${userId}`);
     return c.json(cards);
   } catch (error) {
     console.error('Error in GET /cards/:userId:', error);

@@ -1,139 +1,176 @@
 'use client';
 
-import { useState } from 'react';
-import {
-  DndContext,
-  DragEndEvent,
-  DragOverlay,
-  DragStartEvent,
-  PointerSensor,
-  useSensor,
-  useSensors,
+import { 
+  DndContext, 
+  closestCorners, 
+  DragEndEvent, 
+  useSensor, 
+  useSensors, 
+  PointerSensor, 
+  TouchSensor, 
+  KeyboardSensor
 } from '@dnd-kit/core';
-import {
-  SortableContext,
-  verticalListSortingStrategy,
-} from '@dnd-kit/sortable';
-import { createPortal } from 'react-dom';
+import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
+import { useState, useEffect } from 'react';
+import type { Card } from '@/types/User';
 import KanbanColumn from './KanbanColumn';
-import JobCard from './JobCard';
-import type { Card as CardType } from '@/types/User';
+
+interface Application {
+  id: string;
+  content: string;
+  company: string;
+  url: string;
+  logo?: string;
+}
+
+interface ColumnConfig {
+  id: string;
+  title: string;
+  status: Card['status'];
+}
+
+interface Column {
+  id: string;
+  title: string;
+  applications: Application[];
+}
 
 interface KanbanBoardProps {
-  columns: {
-    id: string;
-    title: string;
-    status: CardType['status'];
-  }[];
-  cards: CardType[];
-  onUpdateCard: (card: CardType) => void;
-  onEditCard: (card: CardType) => void;
-  onDeleteCard: (cardId: string) => void;
+  columns: ColumnConfig[];
+  cards: Card[];
+  onDeleteCard: (cardId: string) => void | Promise<void>;
+  onUpdateCard: (card: Card) => void | Promise<void>;
+  onEditCard: (card: Card) => void;
+  userId: string;
 }
 
 export default function KanbanBoard({
-  columns,
+  columns: columnConfigs,
   cards,
+  onDeleteCard,
   onUpdateCard,
   onEditCard,
-  onDeleteCard,
+  userId
 }: KanbanBoardProps) {
-  const [activeCard, setActiveCard] = useState<CardType | null>(null);
-  
+
+  const [boardColumns, setBoardColumns] = useState<Column[]>([]);
+
+  // Sensors with activation constraints to allow clicking buttons without dragging
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
-        distance: 8,
+        distance: 5,
       },
+    }),
+    useSensor(TouchSensor, {
+      activationConstraint: {
+        delay: 250,
+        tolerance: 5,
+      },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
     })
   );
 
-  const handleDragStart = (event: DragStartEvent) => {
-    const cardId = event.active.id as string;
-    const card = cards.find(c => c.id === cardId);
-    if (card) {
-      setActiveCard(card);
-    }
-  };
+  // Sync cards to board columns
+  useEffect(() => {
+    const newColumns = columnConfigs.map(colConfig => {
+      const colCards = cards.filter(c => c.status === colConfig.status);
+      return {
+        id: colConfig.id,
+        title: colConfig.title,
+        applications: colCards.map(c => ({
+          id: c.id,
+          content: c.role,
+          company: c.company,
+          url: c.url,
+          logo: c.companyLogo
+        }))
+      };
+    });
+    setBoardColumns(newColumns);
+  }, [cards, columnConfigs]);
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
+    if (!over) return;
+
+    const activeId = active.id as string;
     
-    if (!over) {
-      setActiveCard(null);
-      return;
-    }
-
-    const cardId = active.id as string;
-    const newStatus = over.id as CardType['status'];
+    // Find source container
+    const activeColumnIndex = boardColumns.findIndex(col => 
+      col.applications.some(app => app.id === activeId)
+    );
     
-    const card = cards.find(c => c.id === cardId);
-    if (!card || !card.id || !card.status) {
-      console.error('Invalid card data:', card);
-      return;
+    // Find destination container (could be the column itself or an item within it)
+    const overContainerId = over.id as string;
+    
+    // Check if over.id is a column ID directly
+    let overColumnIndex = boardColumns.findIndex(col => col.id === overContainerId);
+
+    // If not a column, find which column contains the 'over' item
+    if (overColumnIndex === -1) {
+      overColumnIndex = boardColumns.findIndex(col => 
+        col.applications.some(app => app.id === overContainerId)
+      );
     }
 
-    // If dropping in the same column, do nothing
-    if (card.status === newStatus) {
-      setActiveCard(null);
-      return;
+    if (activeColumnIndex !== -1 && overColumnIndex !== -1 && activeColumnIndex !== overColumnIndex) {
+      const newColumns = [...boardColumns];
+      const activeItems = [...newColumns[activeColumnIndex].applications];
+      const overItems = [...newColumns[overColumnIndex].applications];
+      
+      const activeItemIndex = activeItems.findIndex(i => i.id === activeId);
+      
+      if (activeItemIndex !== -1) {
+          const [movedItem] = activeItems.splice(activeItemIndex, 1);
+          overItems.push(movedItem); 
+          
+          newColumns[activeColumnIndex].applications = activeItems;
+          newColumns[overColumnIndex].applications = overItems;
+          
+          setBoardColumns(newColumns);
+          
+          // Update Backend
+          const newStatus = columnConfigs.find(c => c.id === newColumns[overColumnIndex].id)?.status;
+          if (newStatus) {
+              onUpdateCard({
+                  id: movedItem.id,
+                  userId,
+                  role: movedItem.content,
+                  company: movedItem.company,
+                  url: movedItem.url,
+                  status: newStatus
+              });
+          }
+      }
     }
-
-    const updatedCard = { 
-      ...card, 
-      status: newStatus,
-      // Ensure all required fields are present
-      id: card.id,
-      userId: card.userId,
-      role: card.role || '',
-      company: card.company || '',
-      url: card.url || '',
-    };
-
-    onUpdateCard(updatedCard);
-    setActiveCard(null);
   };
-
-  const getCardsForColumn = (status: CardType['status']) => {
-    return cards.filter(card => card.status === status);
+  
+  const mapColumnIdToCardStatus = (colId: string) => {
+      return columnConfigs.find(c => c.id === colId)?.status || 'TO_APPLY';
   };
 
   return (
-    <DndContext
+    <DndContext 
       sensors={sensors}
-      onDragStart={handleDragStart}
+      collisionDetection={closestCorners} 
       onDragEnd={handleDragEnd}
     >
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 min-h-[calc(100vh-200px)] bg-background">
-        {columns.map((column) => (
-          <SortableContext
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 h-full min-h-[calc(100vh-280px)] items-start">
+        {boardColumns.map(column => (
+          <KanbanColumn
             key={column.id}
-            items={getCardsForColumn(column.status).map(card => card.id)}
-            strategy={verticalListSortingStrategy}
-          >
-            <KanbanColumn
-              title={column.title}
-              cards={getCardsForColumn(column.status)}
-              onEditCard={onEditCard}
-              onDeleteCard={onDeleteCard}
-              status={column.status}
-            />
-          </SortableContext>
+            column={column}
+            applications={column.applications}
+            onDeleteCard={onDeleteCard}
+            onEditCard={onEditCard}
+            mapColumnIdToCardStatus={mapColumnIdToCardStatus}
+            userId={userId}
+          />
         ))}
       </div>
-
-      {createPortal(
-        <DragOverlay>
-          {activeCard ? (
-            <JobCard
-              card={activeCard}
-              onEdit={onEditCard}
-              onDelete={onDeleteCard}
-            />
-          ) : null}
-        </DragOverlay>,
-        document.body
-      )}
     </DndContext>
   );
-} 
+}

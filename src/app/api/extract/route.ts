@@ -31,12 +31,15 @@ export async function POST(req: NextRequest) {
 
     const { data } = await microlinkResponse.json();
     
+    const logo = data.logo?.url || data.image?.url || null;
+
     // Try to extract from JSON-LD first
     const jsonLd = data.jsonld?.[0];
     if (jsonLd && jsonLd['@type'] === 'JobPosting') {
       return NextResponse.json({
         jobTitle: jsonLd.title,
         company: jsonLd.hiringOrganization?.name,
+        logo,
       });
     }
 
@@ -44,6 +47,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       jobTitle: data.title || data.og?.title || 'Unknown Position',
       company: data.author || data.publisher || extractCompanyFromUrl(body.url),
+      logo,
     });
 
   } catch (error) {
