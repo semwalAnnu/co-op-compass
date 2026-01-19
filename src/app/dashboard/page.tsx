@@ -1,10 +1,14 @@
 'use client';
 
 import { useUser } from "@clerk/nextjs";
-import { useState, useEffect, useCallback } from 'react';
+import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import { Search } from 'lucide-react';
 import KanbanBoard from "@/components/KanbanBoard";
 import UrlInput from "@/components/UrlInput";
 import EditJobModal from "@/components/EditJobModal";
+import SkeletonColumn from "@/components/SkeletonColumn";
 import type { Card } from '@/types/User';
 
 // Define column configuration
@@ -14,169 +18,166 @@ const COLUMNS = [
   { id: 'COMPLETED', title: 'Completed', status: 'COMPLETED' as const },
 ];
 
+// ... (fetch functions remain same)
+
+async function fetchCards(): Promise<Card[]> {
+  const response = await fetch('/api/cards');
+  if (!response.ok) {
+    throw new Error(`Failed to fetch cards: ${response.status}`);
+  }
+  return response.json();
+}
+
+async function addCard(newCard: Card): Promise<Card> {
+  const response = await fetch('/api/cards', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(newCard),
+  });
+  if (!response.ok) {
+    throw new Error(`Failed to add card: ${response.status}`);
+  }
+  return response.json();
+}
+
+async function updateCard(updatedCard: Card): Promise<Card> {
+  const response = await fetch(`/api/cards/${updatedCard.userId}/${updatedCard.id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(updatedCard),
+  });
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.error || `Failed to update card: ${response.status}`);
+  }
+  return response.json();
+}
+
+async function deleteCard(cardId: string, userId: string): Promise<void> {
+  const response = await fetch(`/api/cards/${userId}/${cardId}`, {
+    method: 'DELETE',
+  });
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.error || `Failed to delete card: ${response.status}`);
+  }
+}
+
 export default function DashboardPage() {
   const { user } = useUser();
-  const [cards, setCards] = useState<Card[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
   const [editingCard, setEditingCard] = useState<Card | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
 
-  const showError = (message: string) => {
-    console.error('Error:', message); // Log for debugging
-    setError(message);
-    setTimeout(() => setError(null), 5000);
-  };
+  const { data: cards = [], isLoading } = useQuery<Card[], Error>({
+    queryKey: ['cards'],
+    queryFn: fetchCards,
+    enabled: !!user,
+  });
 
+  // ... (mutations remain same)
 
-  const showSuccess = (message: string) => {
-    // For now, we'll use console.log. In a real app, you'd use a toast library
-    console.log('Success:', message);
-  };
-
-  const fetchCards = useCallback(async () => {
-    if (!user) return;
-    
-    setIsLoading(true);
-    try {
-      const response = await fetch('/api/cards');
-      if (!response.ok) {
-        throw new Error(`Failed to fetch cards: ${response.status}`);
+  const addMutation = useMutation<Card, Error, Card, { previousCards: Card[] | undefined }>({
+    mutationFn: addCard,
+    onMutate: async (newCard) => {
+      await queryClient.cancelQueries({ queryKey: ['cards'] });
+      const previousCards = queryClient.getQueryData<Card[]>(['cards']);
+      queryClient.setQueryData<Card[]>(['cards'], (old) => [newCard, ...(old ?? [])]);
+      return { previousCards };
+    },
+    onSuccess: (savedCard) => {
+      toast.success('Job added successfully');
+      // Update the cache with the actual saved card from server (e.g. ensuring consistent data)
+      queryClient.setQueryData<Card[]>(['cards'], (old) => 
+        old?.map(c => c.id === savedCard.id ? savedCard : c) ?? [savedCard]
+      );
+    },
+    onError: (err, newCard, context) => {
+      toast.error('Failed to add job. Please try again.');
+      if (context?.previousCards) {
+        queryClient.setQueryData<Card[]>(['cards'], context.previousCards);
       }
-      const fetchedCards: Card[] = await response.json();
-      setCards(fetchedCards);
-    } catch (error) {
-      console.error('Error fetching cards:', error);
-      showError('Failed to load job applications');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [user]);
+    },
+    // Removed onSettled to avoid KV race condition
+  });
 
-  useEffect(() => {
-    fetchCards();
-  }, [fetchCards]);
+  const updateMutation = useMutation<Card, Error, Card, { previousCards: Card[] | undefined }>({
+    mutationFn: updateCard,
+    onMutate: async (updatedCard) => {
+      await queryClient.cancelQueries({ queryKey: ['cards'] });
+      const previousCards = queryClient.getQueryData<Card[]>(['cards']);
+      queryClient.setQueryData<Card[]>(['cards'], (old) =>
+        old?.map((card) => (card.id === updatedCard.id ? updatedCard : card))
+      );
+      return { previousCards };
+    },
+    onSuccess: (savedCard) => {
+      toast.success('Job updated successfully');
+      queryClient.setQueryData<Card[]>(['cards'], (old) =>
+        old?.map((card) => (card.id === savedCard.id ? savedCard : card))
+      );
+    },
+    onError: (err, updatedCard, context) => {
+      toast.error('Failed to update job. Please try again.');
+      if (context?.previousCards) {
+        queryClient.setQueryData<Card[]>(['cards'], context.previousCards);
+      }
+    },
+  });
 
-  const handleAddJob = async (jobData: {
+  const deleteMutation = useMutation<void, Error, string, { previousCards: Card[] | undefined }>({
+    mutationFn: (cardId) => deleteCard(cardId, user!.id),
+    onMutate: async (cardId) => {
+      await queryClient.cancelQueries({ queryKey: ['cards'] });
+      const previousCards = queryClient.getQueryData<Card[]>(['cards']);
+      queryClient.setQueryData<Card[]>(['cards'], (old) =>
+        old?.filter((card) => card.id !== cardId)
+      );
+      return { previousCards };
+    },
+    onSuccess: () => {
+      toast.success('Job deleted successfully');
+    },
+    onError: (err, cardId, context) => {
+      toast.error('Failed to delete job. Please try again.');
+      if (context?.previousCards) {
+        queryClient.setQueryData<Card[]>(['cards'], context.previousCards);
+      }
+    },
+  });
+
+  const handleAddJob = (jobData: {
     role: string;
     company: string;
     url: string;
     location?: string;
     deadline?: string;
     status: Card['status'];
+    companyLogo?: string;
   }) => {
-    if (!user) return;
-
+    if (!user) {
+      toast.error("You must be logged in to add a job.");
+      return;
+    }
     const newCard: Card = {
       id: crypto.randomUUID(),
       userId: user.id,
-      company: jobData.company,
-      role: jobData.role,
-      url: jobData.url,
-      status: jobData.status,
-      location: jobData.location,
-      deadline: jobData.deadline,
+      ...jobData,
     };
-
-    // Optimistic update
-    setCards(prev => [newCard, ...prev]);
-
-    try {
-      const response = await fetch('/api/cards', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(newCard),
-      });
-
-      if (!response.ok) {
-        throw new Error(`Failed to add card: ${response.status}`);
-      }
-
-      const savedCard = await response.json();
-      // Update with server response
-      setCards(prev => prev.map(card => 
-        card.id === newCard.id ? savedCard : card
-      ));
-      showSuccess('Job added successfully');
-    } catch (error) {
-      console.error('Error adding card:', error);
-      // Revert optimistic update
-      setCards(prev => prev.filter(card => card.id !== newCard.id));
-      showError('Failed to add job. Please try again.');
-    }
+    addMutation.mutate(newCard);
   };
 
-  const handleUpdateCard = async (updatedCard: Card) => {
+  const handleUpdateCard = (updatedCard: Card) => {
     if (!user || updatedCard.userId !== user.id) return;
-
-    // Validate required fields
-    if (!updatedCard.id || !updatedCard.userId || !updatedCard.company || 
-        !updatedCard.role || !updatedCard.url || !updatedCard.status) {
-      showError('Invalid card data. Please check all required fields.');
-      return;
-    }
-
-    // Store original state for rollback
-    const originalCards = [...cards];
-
-    // Optimistic update
-    setCards(prev => prev.map(card => 
-      card.id === updatedCard.id ? updatedCard : card
-    ));
-
-    try {
-      const response = await fetch(`/api/cards/${updatedCard.userId}/${updatedCard.id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(updatedCard),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.error || `Failed to update card: ${response.status}`);
-      }
-
-      const savedCard = await response.json();
-      setCards(prev => prev.map(card => 
-        card.id === updatedCard.id ? savedCard : card
-      ));
-      showSuccess('Job updated successfully');
-    } catch (error) {
-      console.error('Error updating card:', error);
-      // Revert optimistic update
-      setCards(originalCards);
-      showError(error instanceof Error ? error.message : 'Failed to update job. Please try again.');
-    }
+    updateMutation.mutate(updatedCard);
   };
 
-  const handleDeleteCard = async (cardId: string) => {
+  const handleDeleteCard = (cardId: string) => {
     if (!user) return;
-
-    // Store original state for rollback
-    const originalCards = [...cards];
-
-    // Optimistic update
-    setCards(prev => prev.filter(card => card.id !== cardId));
-
-    try {
-      const response = await fetch(`/api/cards/${user.id}/${cardId}`, {
-        method: 'DELETE',
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.error || `Failed to delete card: ${response.status}`);
-      }
-
-      showSuccess('Job deleted successfully');
-    } catch (error) {
-      console.error('Error deleting card:', error);
-      // Revert optimistic update
-      setCards(originalCards);
-      showError(error instanceof Error ? error.message : 'Failed to delete job. Please try again.');
-    }
+    deleteMutation.mutate(cardId);
   };
-
+  
   const handleEditCard = (card: Card) => {
     setEditingCard(card);
     setIsEditModalOpen(true);
@@ -193,56 +194,138 @@ export default function DashboardPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-background">
-        <div className="flex items-center justify-center h-[calc(100vh-4rem)]">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-800 mx-auto mb-4"></div>
-            <p className="text-gray-500">Loading your job applications...</p>
+      <div className="min-h-screen bg-[#f8fafc]">
+        <main className="container mx-auto px-6 py-8">
+          <div className="flex space-x-4 overflow-x-auto">
+            <SkeletonColumn />
+            <SkeletonColumn />
+            <SkeletonColumn />
           </div>
-        </div>
+        </main>
       </div>
     );
   }
 
+  const filteredCards = cards.filter(card => 
+    card.company.toLowerCase().includes(searchQuery.toLowerCase()) || 
+    card.role.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
   return (
-    <div className="min-h-screen bg-[#f8fafc]">
-      {/* Error Toast */}
-      {error && (
-        <div className="fixed top-4 right-4 z-50 bg-destructive/10 border border-destructive text-destructive px-4 py-3 rounded-xl shadow-lg animate-fadeIn">
-          <div className="flex items-center">
-            <span className="text-sm font-medium">{error}</span>
-            <button 
-              onClick={() => setError(null)}
-              className="ml-4 text-destructive hover:text-destructive-foreground focus:outline-none focus:ring-2 focus:ring-destructive focus:ring-opacity-50 rounded-full"
-            >
-              ×
-            </button>
+    <div className="min-h-full bg-muted/30">
+       <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-8 max-w-[1600px]">
+        {/* Command Center Header */}
+        <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="rounded-xl border bg-card p-6 shadow-sm transition-all hover:shadow-md">
+            <div className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <h3 className="tracking-tight text-sm font-medium text-muted-foreground">Total Applications</h3>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                className="h-4 w-4 text-muted-foreground"
+              >
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+            </div>
+            <div className="text-2xl font-bold">{cards.length}</div>
+            <p className="text-xs text-muted-foreground mt-1">
+              Active job trackings
+            </p>
+          </div>
+          <div className="rounded-xl border bg-card p-6 shadow-sm transition-all hover:shadow-md">
+            <div className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <h3 className="tracking-tight text-sm font-medium text-muted-foreground">In Progress</h3>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                className="h-4 w-4 text-muted-foreground"
+              >
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+              </svg>
+            </div>
+            <div className="text-2xl font-bold">
+              {cards.filter((c) => c.status === 'IN_PROGRESS').length}
+            </div>
+            <p className="text-xs text-muted-foreground mt-1">
+              Interviews & Assessments
+            </p>
+          </div>
+          <div className="rounded-xl border bg-card p-6 shadow-sm transition-all hover:shadow-md">
+            <div className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <h3 className="tracking-tight text-sm font-medium text-muted-foreground">Completed</h3>
+               <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                className="h-4 w-4 text-muted-foreground"
+              >
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                <polyline points="22 4 12 14.01 9 11.01" />
+              </svg>
+            </div>
+            <div className="text-2xl font-bold">
+              {cards.filter((c) => c.status === 'COMPLETED').length}
+            </div>
+            <p className="text-xs text-muted-foreground mt-1">
+              Offers & Rejections
+            </p>
           </div>
         </div>
-      )}
 
-      <main className="container mx-auto px-6 py-8">
-        {cards.length === 0 && !isLoading && (
-          <div className="text-center py-12">
-            <p className="text-sm text-gray-400 italic mb-4">No jobs added yet. Paste a job posting URL to get started!</p>
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h2 className="text-3xl font-bold tracking-tight">Board</h2>
+              <p className="text-muted-foreground">
+                Manage your applications and track your progress.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="relative">
+                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                <input
+                  type="text"
+                  placeholder="Filter jobs..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="h-9 w-full md:w-[250px] rounded-md border border-input bg-background pl-9 pr-4 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                />
+              </div>
+            </div>
           </div>
-        )}
+          
+          <div className="w-full">
+            <UrlInput onAddJob={handleAddJob} />
+          </div>
 
-        {/* Kanban Board */}
-        <div className="overflow-x-auto">
-          <KanbanBoard
-            columns={COLUMNS}
-            cards={cards}
-            onUpdateCard={handleUpdateCard}
-            onEditCard={handleEditCard}
-            onDeleteCard={handleDeleteCard}
-          />
+          <div className="overflow-x-auto pb-4">
+            <KanbanBoard
+              columns={COLUMNS}
+              cards={filteredCards}
+              userId={user?.id ?? ''}
+              onUpdateCard={handleUpdateCard}
+              onEditCard={handleEditCard}
+              onDeleteCard={handleDeleteCard}
+            />
+          </div>
         </div>
 
-        {/* Add Job Dialog */}
-        <UrlInput onAddJob={handleAddJob} />
-
-        {/* Edit Job Modal */}
         <EditJobModal
           card={editingCard}
           isOpen={isEditModalOpen}

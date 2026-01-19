@@ -1,70 +1,93 @@
 'use client';
 
-import { motion } from "framer-motion";
-import { useDroppable } from "@dnd-kit/core";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import JobCard from "./JobCard";
-import type { Card as CardType } from "@/types/User";
+import { useSortable, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import JobCard from './JobCard';
+import type { Card } from '@/types/User';
+
+interface Application {
+  id: string;
+  content: string;
+  company: string;
+  url: string;
+  logo?: string;
+}
+
+interface Column {
+  id: string;
+  title: string;
+  applications: Application[];
+}
 
 interface KanbanColumnProps {
-  title: string;
-  cards: CardType[];
-  onEditCard: (card: CardType) => void;
-  onDeleteCard: (cardId: string) => void;
-  className?: string;
-  status: CardType['status'];
+  column: Column;
+  applications: Application[];
+  onDeleteCard: (cardId: string) => void | Promise<void>;
+  onEditCard: (card: Card) => void;
+  mapColumnIdToCardStatus: (columnId: string) => Card['status'];
+  userId: string;
 }
 
 export default function KanbanColumn({ 
-  title, 
-  cards, 
-  onEditCard, 
-  onDeleteCard,
-  className,
-  status
+  column, 
+  applications, 
+  onDeleteCard, 
+  onEditCard,
+  mapColumnIdToCardStatus, 
+  userId 
 }: KanbanColumnProps) {
-  const { setNodeRef } = useDroppable({
-    id: status,
-  });
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+  } = useSortable({ id: column.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+  };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
-      className={className}
+    <div
+      ref={setNodeRef}
+      style={style}
+      {...attributes}
+      {...listeners}
+      className="flex flex-col h-full bg-secondary/30 rounded-xl border border-border/50"
     >
-      <Card 
-        ref={setNodeRef}
-        className={`h-full flex flex-col rounded-xl border border-gray-200 shadow-sm transition-all duration-200 ease-in-out bg-white`}
-      >
-        <CardHeader className="pb-4">
-          <CardTitle className="text-lg font-semibold text-gray-800 flex items-center justify-between">
-            {title}
-            <span className="text-xs font-normal bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">
-              {cards.length}
-            </span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="flex-1 overflow-hidden px-4">
-          <div className="space-y-4 max-h-[calc(100vh-200px)] overflow-y-auto pr-2">
-            {cards.length === 0 ? (
-              <div className="text-center py-8">
-                <p className="text-sm text-gray-400 italic mt-6">No jobs yet</p>
-              </div>
-            ) : (
-              cards.map((card) => (
-                <JobCard
-                  key={card.id}
-                  card={card}
-                  onEdit={onEditCard}
-                  onDelete={onDeleteCard}
-                />
-              ))
-            )}
+      <div className="p-4 flex items-center justify-between sticky top-0 bg-secondary/30 backdrop-blur-sm z-10 rounded-t-xl">
+        <h3 className="font-semibold text-sm text-foreground tracking-tight">{column.title}</h3>
+        <span className="inline-flex items-center justify-center rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground ring-1 ring-inset ring-gray-500/10">
+          {applications.length}
+        </span>
+      </div>
+      
+      <div className="flex-1 p-3 overflow-y-auto min-h-[150px]">
+        <SortableContext items={applications.map(a => a.id)} strategy={verticalListSortingStrategy}>
+          <div className="space-y-3">
+            {applications.map(application => (
+              <JobCard
+                key={application.id}
+                application={application}
+                onDelete={() => onDeleteCard(application.id)}
+                onEdit={() => {
+                   const cardToEdit: Card = {
+                      id: application.id,
+                      userId: userId,
+                      company: application.company,
+                      role: application.content,
+                      url: application.url,
+                      status: mapColumnIdToCardStatus(column.id)
+                   };
+                   onEditCard(cardToEdit);
+                }}
+              />
+            ))}
           </div>
-        </CardContent>
-      </Card>
-    </motion.div>
+        </SortableContext>
+      </div>
+    </div>
   );
-} 
+}

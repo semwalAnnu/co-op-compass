@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Co-op Compass
+
+Co-op Compass is a web application designed to help students and professionals track their job applications. It provides a Kanban-style board to visualize the application process and manage job opportunities effectively.
+
+## Architecture
+
+The application is built on a modern, three-tier serverless architecture:
+
+1.  **Frontend (UI Layer):** A Next.js 15 application using React 19, Tailwind CSS, and Radix UI.
+2.  **Auth/Proxy Layer:** Next.js API routes (`src/app/api`) that serve as a secure proxy. They use Clerk to authenticate users and then forward requests to a backend worker.
+3.  **Backend (Logic/Data Layer):** A Hono.js application running on Cloudflare Workers (`src/worker/index.ts`). It handles the core business logic and uses a Cloudflare KV namespace named `CARDS` for data persistence.
 
 ## Getting Started
 
-First, run the development server:
+To get started with the development, you need to have the following prerequisites installed:
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+*   Node.js (v18 or higher)
+*   npm
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Installation
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1.  Clone the repository:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+    ```bash
+    git clone https://github.com/your-username/co-op-compass.git
+    ```
 
-## Learn More
+2.  Install the dependencies:
 
-To learn more about Next.js, take a look at the following resources:
+    ```bash
+    npm install
+    ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+3.  Set up the environment variables:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+    Create a `.env` file in the root of the project and add the following environment variables:
 
-## Deploy on Vercel
+    ```
+    NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=your-clerk-publishable-key
+    CLERK_SECRET_KEY=your-clerk-secret-key
+    WORKER_URL=your-cloudflare-worker-url
+    ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+    You can get the Clerk keys from the [Clerk dashboard](https://dashboard.clerk.dev/). The `WORKER_URL` is the URL of your Cloudflare Worker.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+4.  Run the development server:
+
+    ```bash
+    npm run dev
+    ```
+
+    The application will be available at `http://localhost:3000`.
+
+## Contributing
+
+Contributions are welcome! Please feel free to submit a pull request or open an issue if you find any bugs or have any suggestions.

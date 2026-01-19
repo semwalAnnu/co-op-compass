@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Geist, Geist_Mono } from "next/font/google";
 import Nav from "./components/Nav";
+import Providers from "./providers";
+import { Toaster } from 'sonner';
 import "./globals.css";
 
 const geistSans = Geist({
@@ -26,12 +28,15 @@ export default function RootLayout({
 }>) {
   return (
     <ClerkProvider>
-      <html lang="en">
-        <body className={`${geistSans.variable} ${geistMono.variable} antialiased bg-gray-50`}>
-          <Nav />
-          <div className="pt-16"> {/* Add padding for fixed nav */}
-            {children}
-          </div>
+      <html lang="en" suppressHydrationWarning>
+        <body className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground min-h-screen`}>
+          <Providers>
+            <Nav />
+            <Toaster richColors position="bottom-right" theme="system" />
+            <div className="pt-16 min-h-[calc(100vh-4rem)]">
+              {children}
+            </div>
+          </Providers>
         </body>
       </html>
     </ClerkProvider>
