@@ -2,6 +2,8 @@
 
 Co-op Compass is a web application designed to help students and professionals track their job applications. It provides a Kanban-style board to visualize the application process and manage job opportunities effectively.
 
+Visit: https://co-op-compass-tvb6.vercel.app
+
 ## Architecture
 
 The application is built on a modern, three-tier serverless architecture:
