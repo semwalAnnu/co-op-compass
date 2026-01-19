@@ -38,7 +38,9 @@ export default function JobCard({
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
-    opacity: isDragging ? 0.5 : 1,
+    opacity: isDragging ? 0.9 : 1,
+    zIndex: isDragging ? 999 : 'auto',
+    scale: isDragging ? 1.05 : 1,
   };
 
   return (
@@ -48,8 +50,11 @@ export default function JobCard({
       {...attributes}
       {...listeners}
       className={`
-        group relative flex flex-col gap-3 rounded-lg border bg-card p-4 shadow-sm transition-all hover:shadow-md
-        ${isDragging ? 'ring-2 ring-primary/20 rotate-2' : ''}
+        group relative flex flex-col gap-3 rounded-lg border bg-card p-4 transition-all duration-200
+        ${isDragging 
+          ? 'shadow-2xl ring-2 ring-primary/20 rotate-1 cursor-grabbing' 
+          : 'shadow-sm hover:shadow-md cursor-grab hover:-translate-y-0.5'
+        }
       `}
       onClick={(e) => {
         // Prevent edit modal when clicking links or buttons
@@ -60,7 +65,7 @@ export default function JobCard({
       {/* Header: Company Icon & Name */}
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-3">
-          <div className="relative flex h-8 w-8 items-center justify-center rounded-md bg-secondary text-xs font-bold text-secondary-foreground overflow-hidden shrink-0">
+          <div className="relative flex h-8 w-8 items-center justify-center rounded-md bg-secondary/50 text-xs font-bold text-secondary-foreground overflow-hidden shrink-0 border border-border/50">
             {application.logo && !imageError ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img 
@@ -73,19 +78,19 @@ export default function JobCard({
               application.company.charAt(0).toUpperCase()
             )}
           </div>
-          <span className="text-xs font-medium text-muted-foreground line-clamp-1">
+          <span className="text-xs font-medium text-muted-foreground line-clamp-1 tracking-tight">
             {application.company}
           </span>
         </div>
         
         {/* Actions (visible on hover) */}
-        <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+        <div className="flex items-center gap-1 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
            <button
             onClick={(e) => {
               e.stopPropagation();
               onEdit();
             }}
-            className="rounded p-1 text-muted-foreground hover:bg-secondary hover:text-foreground"
+            className="rounded-md p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
             aria-label="Edit application"
           >
             <Edit2 className="h-3.5 w-3.5" />
@@ -95,7 +100,7 @@ export default function JobCard({
               e.stopPropagation();
               onDelete();
             }}
-            className="rounded p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+            className="rounded-md p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
             aria-label="Delete application"
           >
             <Trash2 className="h-3.5 w-3.5" />
@@ -105,7 +110,7 @@ export default function JobCard({
 
       {/* Main Content: Role */}
       <div>
-        <h4 className="font-semibold text-sm text-card-foreground leading-tight line-clamp-2">
+        <h4 className="font-semibold text-sm text-card-foreground leading-tight line-clamp-2 tracking-tight">
           {application.content}
         </h4>
       </div>
@@ -117,7 +122,7 @@ export default function JobCard({
           target="_blank"
           rel="noopener noreferrer"
           onClick={e => e.stopPropagation()}
-          className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors"
+          className="inline-flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground hover:text-primary transition-colors"
         >
           <ExternalLink className="h-3 w-3" />
           View Posting

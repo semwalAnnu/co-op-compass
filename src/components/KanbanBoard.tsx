@@ -1,7 +1,16 @@
 'use client';
 
-import { DndContext, closestCorners, DragEndEvent } from '@dnd-kit/core';
-import { SortableContext, horizontalListSortingStrategy } from '@dnd-kit/sortable';
+import { 
+  DndContext, 
+  closestCorners, 
+  DragEndEvent, 
+  useSensor, 
+  useSensors, 
+  PointerSensor, 
+  TouchSensor, 
+  KeyboardSensor
+} from '@dnd-kit/core';
+import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { useState, useEffect } from 'react';
 import type { Card } from '@/types/User';
 import KanbanColumn from './KanbanColumn';
@@ -32,7 +41,7 @@ interface KanbanBoardProps {
   onDeleteCard: (cardId: string) => void | Promise<void>;
   onUpdateCard: (card: Card) => void | Promise<void>;
   onEditCard: (card: Card) => void;
-  // mapColumnIdToCardStatus removed as we can derive it or use column config
+  userId: string;
 }
 
 export default function KanbanBoard({
@@ -42,9 +51,27 @@ export default function KanbanBoard({
   onUpdateCard,
   onEditCard,
   userId
-}: KanbanBoardProps & { userId: string }) { // userId needed for updates
+}: KanbanBoardProps) {
 
   const [boardColumns, setBoardColumns] = useState<Column[]>([]);
+
+  // Sensors with activation constraints to allow clicking buttons without dragging
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 5,
+      },
+    }),
+    useSensor(TouchSensor, {
+      activationConstraint: {
+        delay: 250,
+        tolerance: 5,
+      },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
 
   // Sync cards to board columns
   useEffect(() => {
@@ -64,79 +91,85 @@ export default function KanbanBoard({
     });
     setBoardColumns(newColumns);
   }, [cards, columnConfigs]);
+
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     if (!over) return;
 
     const activeId = active.id as string;
-    // const overId = over.id as string; // Unused
+    
+    // Find source container
+    const activeColumnIndex = boardColumns.findIndex(col => 
+      col.applications.some(app => app.id === activeId)
+    );
+    
+    // Find destination container (could be the column itself or an item within it)
+    const overContainerId = over.id as string;
+    
+    // Check if over.id is a column ID directly
+    let overColumnIndex = boardColumns.findIndex(col => col.id === overContainerId);
 
-    const activeContainer = active.data.current?.sortable.containerId;
-    const overContainer = over.data.current?.sortable.containerId || over.id;
+    // If not a column, find which column contains the 'over' item
+    if (overColumnIndex === -1) {
+      overColumnIndex = boardColumns.findIndex(col => 
+        col.applications.some(app => app.id === overContainerId)
+      );
+    }
 
-    if (activeContainer && overContainer && activeContainer !== overContainer) {
-       // Moving between columns
-       const activeColumnIndex = boardColumns.findIndex(c => c.id === activeContainer);
-       const overColumnIndex = boardColumns.findIndex(c => c.id === overContainer);
-       
-       if (activeColumnIndex !== -1 && overColumnIndex !== -1) {
-          const newColumns = [...boardColumns];
-          const activeItems = [...newColumns[activeColumnIndex].applications];
-          const overItems = [...newColumns[overColumnIndex].applications];
+    if (activeColumnIndex !== -1 && overColumnIndex !== -1 && activeColumnIndex !== overColumnIndex) {
+      const newColumns = [...boardColumns];
+      const activeItems = [...newColumns[activeColumnIndex].applications];
+      const overItems = [...newColumns[overColumnIndex].applications];
+      
+      const activeItemIndex = activeItems.findIndex(i => i.id === activeId);
+      
+      if (activeItemIndex !== -1) {
+          const [movedItem] = activeItems.splice(activeItemIndex, 1);
+          overItems.push(movedItem); 
           
-          const activeIndex = activeItems.findIndex(i => i.id === activeId);
-          // const overIndex = overItems.length; // Unused
-
-          if (activeIndex !== -1) {
-             const [movedItem] = activeItems.splice(activeIndex, 1);
-             overItems.push(movedItem); // Simplified: add to end of new column
-             
-             newColumns[activeColumnIndex].applications = activeItems;
-             newColumns[overColumnIndex].applications = overItems;
-             
-             setBoardColumns(newColumns);
-             
-             // Update Backend
-             const newStatus = columnConfigs.find(c => c.id === overContainer)?.status;
-             if (newStatus) {
-                 onUpdateCard({
-                     id: movedItem.id,
-                     userId,
-                     role: movedItem.content,
-                     company: movedItem.company,
-                     url: movedItem.url,
-                     status: newStatus
-                 });
-             }
+          newColumns[activeColumnIndex].applications = activeItems;
+          newColumns[overColumnIndex].applications = overItems;
+          
+          setBoardColumns(newColumns);
+          
+          // Update Backend
+          const newStatus = columnConfigs.find(c => c.id === newColumns[overColumnIndex].id)?.status;
+          if (newStatus) {
+              onUpdateCard({
+                  id: movedItem.id,
+                  userId,
+                  role: movedItem.content,
+                  company: movedItem.company,
+                  url: movedItem.url,
+                  status: newStatus
+              });
           }
-       }
+      }
     }
   };
   
-  // Helper to map column ID to status for child components if needed
   const mapColumnIdToCardStatus = (colId: string) => {
       return columnConfigs.find(c => c.id === colId)?.status || 'TO_APPLY';
   };
 
   return (
     <DndContext 
+      sensors={sensors}
       collisionDetection={closestCorners} 
       onDragEnd={handleDragEnd}
     >
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 h-full min-h-[calc(100vh-280px)] items-start">
-        <SortableContext items={boardColumns.map(c => c.id)} strategy={horizontalListSortingStrategy}>
-          {boardColumns.map(column => (
-            <KanbanColumn
-              key={column.id}
-              column={column}
-              applications={column.applications}
-              onDeleteCard={onDeleteCard}
-              onEditCard={onEditCard}
-              mapColumnIdToCardStatus={mapColumnIdToCardStatus}
-              userId={userId}
-            />
-          ))}
-        </SortableContext>
+        {boardColumns.map(column => (
+          <KanbanColumn
+            key={column.id}
+            column={column}
+            applications={column.applications}
+            onDeleteCard={onDeleteCard}
+            onEditCard={onEditCard}
+            mapColumnIdToCardStatus={mapColumnIdToCardStatus}
+            userId={userId}
+          />
+        ))}
       </div>
     </DndContext>
   );

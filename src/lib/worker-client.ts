@@ -15,7 +15,13 @@ export async function makeWorkerRequest(
 
   const url = `${env.WORKER_URL}${path}`;
   
-  logger.info(`[Worker Client] Request:`, { url, method, bodyIsPresent: !!body });
+  logger.info(`[Worker Client] Request:`, { 
+    url, 
+    method, 
+    bodyIsPresent: !!body,
+    secretPresent: !!env.API_SECRET,
+    secretLength: env.API_SECRET?.length
+  });
 
   try {
     const response = await fetch(url, {

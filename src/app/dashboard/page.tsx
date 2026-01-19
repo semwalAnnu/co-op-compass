@@ -212,74 +212,83 @@ export default function DashboardPage() {
   );
 
   return (
-    <div className="min-h-full bg-muted/30">
-       <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-8 max-w-[1600px]">
+    <div className="min-h-full bg-background relative overflow-hidden">
+       {/* Background Decoration */}
+       <div className="absolute inset-0 z-0 pointer-events-none bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/5 via-background to-background" />
+
+       <main className="container relative z-10 mx-auto px-4 sm:px-6 lg:px-8 py-8 max-w-[1600px]">
         {/* Command Center Header */}
         <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="rounded-xl border bg-card p-6 shadow-sm transition-all hover:shadow-md">
+          <div className="rounded-xl border bg-card/50 backdrop-blur-sm p-6 shadow-sm transition-all hover:shadow-md hover:border-primary/20 group">
             <div className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <h3 className="tracking-tight text-sm font-medium text-muted-foreground">Total Applications</h3>
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                className="h-4 w-4 text-muted-foreground"
-              >
-                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                <circle cx="9" cy="7" r="4" />
-                <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
-              </svg>
+              <h3 className="tracking-tight text-sm font-medium text-muted-foreground group-hover:text-primary transition-colors">Total Applications</h3>
+              <div className="p-2 bg-secondary/50 rounded-full">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors"
+                >
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+              </div>
             </div>
-            <div className="text-2xl font-bold">{cards.length}</div>
+            <div className="text-3xl font-bold tracking-tight">{cards.length}</div>
             <p className="text-xs text-muted-foreground mt-1">
               Active job trackings
             </p>
           </div>
-          <div className="rounded-xl border bg-card p-6 shadow-sm transition-all hover:shadow-md">
+          <div className="rounded-xl border bg-card/50 backdrop-blur-sm p-6 shadow-sm transition-all hover:shadow-md hover:border-blue-500/20 group">
             <div className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <h3 className="tracking-tight text-sm font-medium text-muted-foreground">In Progress</h3>
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                className="h-4 w-4 text-muted-foreground"
-              >
-                <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
-              </svg>
+              <h3 className="tracking-tight text-sm font-medium text-muted-foreground group-hover:text-blue-500 transition-colors">In Progress</h3>
+              <div className="p-2 bg-blue-500/10 rounded-full">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  className="h-4 w-4 text-blue-500"
+                >
+                  <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                </svg>
+              </div>
             </div>
-            <div className="text-2xl font-bold">
+            <div className="text-3xl font-bold tracking-tight">
               {cards.filter((c) => c.status === 'IN_PROGRESS').length}
             </div>
             <p className="text-xs text-muted-foreground mt-1">
               Interviews & Assessments
             </p>
           </div>
-          <div className="rounded-xl border bg-card p-6 shadow-sm transition-all hover:shadow-md">
+          <div className="rounded-xl border bg-card/50 backdrop-blur-sm p-6 shadow-sm transition-all hover:shadow-md hover:border-green-500/20 group">
             <div className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <h3 className="tracking-tight text-sm font-medium text-muted-foreground">Completed</h3>
-               <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                className="h-4 w-4 text-muted-foreground"
-              >
-                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                <polyline points="22 4 12 14.01 9 11.01" />
-              </svg>
+              <h3 className="tracking-tight text-sm font-medium text-muted-foreground group-hover:text-green-500 transition-colors">Completed</h3>
+               <div className="p-2 bg-green-500/10 rounded-full">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  className="h-4 w-4 text-green-500"
+                >
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                  <polyline points="22 4 12 14.01 9 11.01" />
+                </svg>
+               </div>
             </div>
-            <div className="text-2xl font-bold">
+            <div className="text-3xl font-bold tracking-tight">
               {cards.filter((c) => c.status === 'COMPLETED').length}
             </div>
             <p className="text-xs text-muted-foreground mt-1">
@@ -288,25 +297,23 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <h2 className="text-3xl font-bold tracking-tight">Board</h2>
-              <p className="text-muted-foreground">
+              <p className="text-muted-foreground mt-1">
                 Manage your applications and track your progress.
               </p>
             </div>
-            <div className="flex items-center gap-2">
-              <div className="relative">
-                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                <input
-                  type="text"
-                  placeholder="Filter jobs..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="h-9 w-full md:w-[250px] rounded-md border border-input bg-background pl-9 pr-4 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-                />
-              </div>
+            <div className="flex items-center gap-3 bg-card p-1.5 rounded-lg border shadow-sm">
+              <Search className="h-4 w-4 text-muted-foreground ml-2" />
+              <input
+                type="text"
+                placeholder="Filter jobs..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="h-8 w-full md:w-[250px] bg-transparent text-sm placeholder:text-muted-foreground focus:outline-none"
+              />
             </div>
           </div>
           

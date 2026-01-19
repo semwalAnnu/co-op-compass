@@ -73,7 +73,6 @@ app.get('/cards/:userId', async (c) => {
       return c.json({ error: 'userId path parameter is required' }, 400);
     }
 
-    console.log(`Fetching cards for user: ${userId}`);
     const prefix = `${userId}:`;
     const list = await c.env.CARDS.list({ prefix });
     const cards: Card[] = [];
@@ -94,7 +93,6 @@ app.get('/cards/:userId', async (c) => {
       }
     }
 
-    console.log(`Found ${cards.length} cards for user ${userId}`);
     return c.json(cards);
   } catch (error) {
     console.error('Error in GET /cards/:userId:', error);

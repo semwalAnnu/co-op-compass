@@ -33,15 +33,18 @@ To get started with the development, you need to have the following prerequisite
 
 3.  Set up the environment variables:
 
-    Create a `.env` file in the root of the project and add the following environment variables:
+    Create a `.env.local` file in the root of the project and add the following environment variables:
 
-    ```
+    ```env
     NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=your-clerk-publishable-key
     CLERK_SECRET_KEY=your-clerk-secret-key
-    WORKER_URL=your-cloudflare-worker-url
+    API_SECRET=your-generated-api-secret
+    WORKER_URL=http://localhost:8787 # Or your deployed worker URL
     ```
 
-    You can get the Clerk keys from the [Clerk dashboard](https://dashboard.clerk.dev/). The `WORKER_URL` is the URL of your Cloudflare Worker.
+    *   **Clerk Keys:** Get these from the [Clerk Dashboard](https://dashboard.clerk.dev/).
+    *   **API Secret:** Generate a strong random string (e.g., using `openssl rand -hex 32`) and use the same value in your worker configuration.
+    *   **Worker URL:** Point this to your local worker (`http://localhost:8787`) during development or your deployed Cloudflare Worker URL in production.
 
 4.  Run the development server:
 
