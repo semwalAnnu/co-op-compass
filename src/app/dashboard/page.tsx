@@ -74,6 +74,8 @@ export default function DashboardPage() {
     queryKey: ['cards'],
     queryFn: fetchCards,
     enabled: !!user,
+    refetchOnWindowFocus: false,
+    staleTime: 60000,
   });
 
   // ... (mutations remain same)

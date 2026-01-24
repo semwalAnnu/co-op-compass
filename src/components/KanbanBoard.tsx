@@ -3,7 +3,9 @@
 import { 
   DndContext, 
   closestCorners, 
-  DragEndEvent, 
+  DragEndEvent,
+  DragStartEvent, 
+  DragOverlay,
   useSensor, 
   useSensors, 
   PointerSensor, 
@@ -14,6 +16,7 @@ import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { useState, useEffect } from 'react';
 import type { Card } from '@/types/User';
 import KanbanColumn from './KanbanColumn';
+import { JobCardContent } from './JobCard';
 
 interface Application {
   id: string;
@@ -54,6 +57,7 @@ export default function KanbanBoard({
 }: KanbanBoardProps) {
 
   const [boardColumns, setBoardColumns] = useState<Column[]>([]);
+  const [activeId, setActiveId] = useState<string | null>(null);
 
   // Sensors with activation constraints to allow clicking buttons without dragging
   const sensors = useSensors(
@@ -92,8 +96,14 @@ export default function KanbanBoard({
     setBoardColumns(newColumns);
   }, [cards, columnConfigs]);
 
+  const handleDragStart = (event: DragStartEvent) => {
+    setActiveId(event.active.id as string);
+  };
+
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
+    setActiveId(null);
+    
     if (!over) return;
 
     const activeId = active.id as string;
@@ -152,10 +162,22 @@ export default function KanbanBoard({
       return columnConfigs.find(c => c.id === colId)?.status || 'TO_APPLY';
   };
 
+  const getActiveApplication = () => {
+    if (!activeId) return null;
+    for (const column of boardColumns) {
+      const app = column.applications.find(a => a.id === activeId);
+      if (app) return app;
+    }
+    return null;
+  };
+
+  const activeApplication = getActiveApplication();
+
   return (
     <DndContext 
       sensors={sensors}
       collisionDetection={closestCorners} 
+      onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
     >
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 h-full min-h-[calc(100vh-280px)] items-start">
@@ -171,6 +193,16 @@ export default function KanbanBoard({
           />
         ))}
       </div>
+      <DragOverlay>
+        {activeApplication ? (
+           <JobCardContent 
+             application={activeApplication}
+             onDelete={() => {}} 
+             onEdit={() => {}}
+             isOverlay={true}
+           />
+        ) : null}
+      </DragOverlay>
     </DndContext>
   );
 }

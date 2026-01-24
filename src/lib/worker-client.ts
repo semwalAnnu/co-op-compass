@@ -13,7 +13,8 @@ export async function makeWorkerRequest(
     'x-api-secret': env.API_SECRET,
   };
 
-  const url = `${env.WORKER_URL}${path}`;
+  const baseUrl = env.WORKER_URL.endsWith('/') ? env.WORKER_URL.slice(0, -1) : env.WORKER_URL;
+  const url = `${baseUrl}${path}`;
   
   logger.info(`[Worker Client] Request:`, { 
     url, 

@@ -13,45 +13,29 @@ interface Application {
   logo?: string;
 }
 
-interface JobCardProps {
+interface JobCardContentProps {
   application: Application;
   onDelete: () => void;
   onEdit: () => void;
+  style?: React.CSSProperties;
+  isOverlay?: boolean;
 }
 
-export default function JobCard({ 
+export function JobCardContent({ 
   application, 
   onDelete, 
-  onEdit,
-}: JobCardProps) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id: application.id });
-
+  onEdit, 
+  style,
+  isOverlay 
+}: JobCardContentProps) {
   const [imageError, setImageError] = useState(false);
-
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-    opacity: isDragging ? 0.9 : 1,
-    zIndex: isDragging ? 999 : 'auto',
-    scale: isDragging ? 1.05 : 1,
-  };
 
   return (
     <div
-      ref={setNodeRef}
       style={style}
-      {...attributes}
-      {...listeners}
       className={`
         group relative flex flex-col gap-3 rounded-lg border bg-card p-4 transition-all duration-200
-        ${isDragging 
+        ${isOverlay 
           ? 'shadow-2xl ring-2 ring-primary/20 rotate-1 cursor-grabbing' 
           : 'shadow-sm hover:shadow-md cursor-grab hover:-translate-y-0.5'
         }
@@ -84,7 +68,7 @@ export default function JobCard({
         </div>
         
         {/* Actions (visible on hover) */}
-        <div className="flex items-center gap-1 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+        <div className={`flex items-center gap-1 transition-opacity duration-200 ${isOverlay ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
            <button
             onClick={(e) => {
               e.stopPropagation();
@@ -128,6 +112,50 @@ export default function JobCard({
           View Posting
         </a>
       </div>
+    </div>
+  );
+}
+
+interface JobCardProps {
+  application: Application;
+  onDelete: () => void;
+  onEdit: () => void;
+}
+
+export default function JobCard({ 
+  application, 
+  onDelete, 
+  onEdit,
+}: JobCardProps) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: application.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.3 : 1, // Dim the original card while dragging
+    zIndex: isDragging ? 999 : 'auto',
+  };
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      {...attributes}
+      {...listeners}
+    >
+       <JobCardContent 
+          application={application} 
+          onDelete={onDelete} 
+          onEdit={onEdit} 
+          isOverlay={false}
+        />
     </div>
   );
 }
