@@ -9,8 +9,8 @@ export default function Home() {
 
   if (!isLoaded) {
     return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-gray-900"></div>
+      <div className="flex items-center justify-center h-[calc(100vh-4rem)]">
+        <div className="compass-mark w-8 h-8 animate-spin" />
       </div>
     );
   }
@@ -20,7 +20,7 @@ export default function Home() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-between p-24">
+    <main className="min-h-[calc(100vh-4rem)]">
       <Hero />
     </main>
   );

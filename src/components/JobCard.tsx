@@ -7,7 +7,7 @@ import { useState } from 'react';
 
 interface Application {
   id: string;
-  content: string; // Role
+  content: string;
   company: string;
   url: string;
   logo?: string;
@@ -21,12 +21,12 @@ interface JobCardContentProps {
   isOverlay?: boolean;
 }
 
-export function JobCardContent({ 
-  application, 
-  onDelete, 
-  onEdit, 
+export function JobCardContent({
+  application,
+  onDelete,
+  onEdit,
   style,
-  isOverlay 
+  isOverlay
 }: JobCardContentProps) {
   const [imageError, setImageError] = useState(false);
 
@@ -34,84 +34,73 @@ export function JobCardContent({
     <div
       style={style}
       className={`
-        group relative flex flex-col gap-3 rounded-lg border bg-card p-4 transition-all duration-200
-        ${isOverlay 
-          ? 'shadow-2xl ring-2 ring-primary/20 rotate-1 cursor-grabbing' 
-          : 'shadow-sm hover:shadow-md cursor-grab hover:-translate-y-0.5'
+        group relative flex flex-col gap-2.5 rounded-lg border bg-card p-3.5 transition-all duration-200
+        ${isOverlay
+          ? 'shadow-xl shadow-primary/5 ring-1 ring-copper/20 rotate-[1.5deg] cursor-grabbing scale-[1.02]'
+          : 'border-border/40 hover:border-border/80 cursor-grab hover:shadow-md hover:shadow-black/5 hover:-translate-y-px'
         }
       `}
       onClick={(e) => {
-        // Prevent edit modal when clicking links or buttons
         if ((e.target as HTMLElement).closest('button, a')) return;
         onEdit();
       }}
     >
-      {/* Header: Company Icon & Name */}
-      <div className="flex items-start justify-between">
-        <div className="flex items-center gap-3">
-          <div className="relative flex h-8 w-8 items-center justify-center rounded-md bg-secondary/50 text-xs font-bold text-secondary-foreground overflow-hidden shrink-0 border border-border/50">
+      {/* Company Row */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="relative flex h-7 w-7 items-center justify-center rounded-md bg-secondary/60 text-[10px] font-semibold text-secondary-foreground overflow-hidden shrink-0 border border-border/30">
             {application.logo && !imageError ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img 
-                src={application.logo} 
-                alt={application.company} 
+              <img
+                src={application.logo}
+                alt={application.company}
                 className="h-full w-full object-cover"
                 onError={() => setImageError(true)}
               />
             ) : (
-              application.company.charAt(0).toUpperCase()
+              <span className="text-copper/80">{application.company.charAt(0).toUpperCase()}</span>
             )}
           </div>
-          <span className="text-xs font-medium text-muted-foreground line-clamp-1 tracking-tight">
+          <span className="text-xs text-muted-foreground truncate">
             {application.company}
           </span>
         </div>
-        
-        {/* Actions (visible on hover) */}
-        <div className={`flex items-center gap-1 transition-opacity duration-200 ${isOverlay ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
-           <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onEdit();
-            }}
+
+        {/* Actions */}
+        <div className={`flex items-center gap-0.5 transition-opacity duration-150 ${isOverlay ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
+          <button
+            onClick={(e) => { e.stopPropagation(); onEdit(); }}
             className="rounded-md p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
             aria-label="Edit application"
           >
-            <Edit2 className="h-3.5 w-3.5" />
+            <Edit2 className="h-3 w-3" />
           </button>
           <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onDelete();
-            }}
+            onClick={(e) => { e.stopPropagation(); onDelete(); }}
             className="rounded-md p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
             aria-label="Delete application"
           >
-            <Trash2 className="h-3.5 w-3.5" />
+            <Trash2 className="h-3 w-3" />
           </button>
         </div>
       </div>
 
-      {/* Main Content: Role */}
-      <div>
-        <h4 className="font-semibold text-sm text-card-foreground leading-tight line-clamp-2 tracking-tight">
-          {application.content}
-        </h4>
-      </div>
+      {/* Role Title */}
+      <h4 className="font-medium text-sm leading-snug line-clamp-2 tracking-tight">
+        {application.content}
+      </h4>
 
-      {/* Footer: Link */}
-      <div className="pt-1">
-        <a
-          href={application.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={e => e.stopPropagation()}
-          className="inline-flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground hover:text-primary transition-colors"
-        >
-          <ExternalLink className="h-3 w-3" />
-          View Posting
-        </a>
-      </div>
+      {/* Link */}
+      <a
+        href={application.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={e => e.stopPropagation()}
+        className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.1em] text-muted-foreground/70 hover:text-copper transition-colors w-fit"
+      >
+        <ExternalLink className="h-2.5 w-2.5" />
+        View Posting
+      </a>
     </div>
   );
 }
@@ -122,9 +111,9 @@ interface JobCardProps {
   onEdit: () => void;
 }
 
-export default function JobCard({ 
-  application, 
-  onDelete, 
+export default function JobCard({
+  application,
+  onDelete,
   onEdit,
 }: JobCardProps) {
   const {
@@ -139,7 +128,7 @@ export default function JobCard({
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
-    opacity: isDragging ? 0.3 : 1, // Dim the original card while dragging
+    opacity: isDragging ? 0.25 : 1,
     zIndex: isDragging ? 999 : 'auto',
   };
 
@@ -150,12 +139,12 @@ export default function JobCard({
       {...attributes}
       {...listeners}
     >
-       <JobCardContent 
-          application={application} 
-          onDelete={onDelete} 
-          onEdit={onEdit} 
-          isOverlay={false}
-        />
+      <JobCardContent
+        application={application}
+        onDelete={onDelete}
+        onEdit={onEdit}
+        isOverlay={false}
+      />
     </div>
   );
 }

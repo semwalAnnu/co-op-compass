@@ -4,21 +4,18 @@ import { useUser } from "@clerk/nextjs";
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Search } from 'lucide-react';
+import { Search, Layers, TrendingUp, CheckCircle } from 'lucide-react';
 import KanbanBoard from "@/components/KanbanBoard";
 import UrlInput from "@/components/UrlInput";
 import EditJobModal from "@/components/EditJobModal";
 import SkeletonColumn from "@/components/SkeletonColumn";
 import type { Card } from '@/types/User';
 
-// Define column configuration
 const COLUMNS = [
   { id: 'TO_APPLY', title: 'To Apply', status: 'TO_APPLY' as const },
   { id: 'IN_PROGRESS', title: 'In Progress', status: 'IN_PROGRESS' as const },
   { id: 'COMPLETED', title: 'Completed', status: 'COMPLETED' as const },
 ];
-
-// ... (fetch functions remain same)
 
 async function fetchCards(): Promise<Card[]> {
   const response = await fetch('/api/cards');
@@ -78,8 +75,6 @@ export default function DashboardPage() {
     staleTime: 60000,
   });
 
-  // ... (mutations remain same)
-
   const addMutation = useMutation<Card, Error, Card, { previousCards: Card[] | undefined }>({
     mutationFn: addCard,
     onMutate: async (newCard) => {
@@ -90,8 +85,7 @@ export default function DashboardPage() {
     },
     onSuccess: (savedCard) => {
       toast.success('Job added successfully');
-      // Update the cache with the actual saved card from server (e.g. ensuring consistent data)
-      queryClient.setQueryData<Card[]>(['cards'], (old) => 
+      queryClient.setQueryData<Card[]>(['cards'], (old) =>
         old?.map(c => c.id === savedCard.id ? savedCard : c) ?? [savedCard]
       );
     },
@@ -101,7 +95,6 @@ export default function DashboardPage() {
         queryClient.setQueryData<Card[]>(['cards'], context.previousCards);
       }
     },
-    // Removed onSettled to avoid KV race condition
   });
 
   const updateMutation = useMutation<Card, Error, Card, { previousCards: Card[] | undefined }>({
@@ -179,7 +172,7 @@ export default function DashboardPage() {
     if (!user) return;
     deleteMutation.mutate(cardId);
   };
-  
+
   const handleEditCard = (card: Card) => {
     setEditingCard(card);
     setIsEditModalOpen(true);
@@ -196,9 +189,9 @@ export default function DashboardPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#f8fafc]">
-        <main className="container mx-auto px-6 py-8">
-          <div className="flex space-x-4 overflow-x-auto">
+      <div className="min-h-screen topo-bg">
+        <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-10 max-w-[1400px] relative z-10">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             <SkeletonColumn />
             <SkeletonColumn />
             <SkeletonColumn />
@@ -208,122 +201,77 @@ export default function DashboardPage() {
     );
   }
 
-  const filteredCards = cards.filter(card => 
-    card.company.toLowerCase().includes(searchQuery.toLowerCase()) || 
+  const filteredCards = cards.filter(card =>
+    card.company.toLowerCase().includes(searchQuery.toLowerCase()) ||
     card.role.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  return (
-    <div className="min-h-full bg-background relative overflow-hidden">
-       {/* Background Decoration */}
-       <div className="absolute inset-0 z-0 pointer-events-none bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/5 via-background to-background" />
+  const inProgressCount = cards.filter((c) => c.status === 'IN_PROGRESS').length;
+  const completedCount = cards.filter((c) => c.status === 'COMPLETED').length;
 
-       <main className="container relative z-10 mx-auto px-4 sm:px-6 lg:px-8 py-8 max-w-[1600px]">
-        {/* Command Center Header */}
-        <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="rounded-xl border bg-card/50 backdrop-blur-sm p-6 shadow-sm transition-all hover:shadow-md hover:border-primary/20 group">
-            <div className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <h3 className="tracking-tight text-sm font-medium text-muted-foreground group-hover:text-primary transition-colors">Total Applications</h3>
-              <div className="p-2 bg-secondary/50 rounded-full">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors"
-                >
-                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                  <circle cx="9" cy="7" r="4" />
-                  <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
-                </svg>
+  return (
+    <div className="min-h-full topo-bg">
+      <main className="container relative z-10 mx-auto px-4 sm:px-6 lg:px-8 py-8 max-w-[1400px]">
+        {/* Stats Row */}
+        <div className="mb-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="group rounded-xl border border-border/50 bg-card/60 backdrop-blur-sm p-5 transition-all hover:border-copper/30 hover:bg-card/80">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Total</span>
+              <div className="p-1.5 rounded-md bg-copper/10">
+                <Layers className="h-3.5 w-3.5 text-copper" />
               </div>
             </div>
-            <div className="text-3xl font-bold tracking-tight">{cards.length}</div>
-            <p className="text-xs text-muted-foreground mt-1">
-              Active job trackings
-            </p>
+            <div className="text-3xl font-semibold tracking-tight">{cards.length}</div>
+            <p className="text-xs text-muted-foreground mt-1">applications tracked</p>
           </div>
-          <div className="rounded-xl border bg-card/50 backdrop-blur-sm p-6 shadow-sm transition-all hover:shadow-md hover:border-blue-500/20 group">
-            <div className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <h3 className="tracking-tight text-sm font-medium text-muted-foreground group-hover:text-blue-500 transition-colors">In Progress</h3>
-              <div className="p-2 bg-blue-500/10 rounded-full">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  className="h-4 w-4 text-blue-500"
-                >
-                  <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
-                </svg>
+
+          <div className="group rounded-xl border border-border/50 bg-card/60 backdrop-blur-sm p-5 transition-all hover:border-ocean/30 hover:bg-card/80">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Active</span>
+              <div className="p-1.5 rounded-md bg-ocean/10">
+                <TrendingUp className="h-3.5 w-3.5 text-ocean" />
               </div>
             </div>
-            <div className="text-3xl font-bold tracking-tight">
-              {cards.filter((c) => c.status === 'IN_PROGRESS').length}
-            </div>
-            <p className="text-xs text-muted-foreground mt-1">
-              Interviews & Assessments
-            </p>
+            <div className="text-3xl font-semibold tracking-tight">{inProgressCount}</div>
+            <p className="text-xs text-muted-foreground mt-1">in progress</p>
           </div>
-          <div className="rounded-xl border bg-card/50 backdrop-blur-sm p-6 shadow-sm transition-all hover:shadow-md hover:border-green-500/20 group">
-            <div className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <h3 className="tracking-tight text-sm font-medium text-muted-foreground group-hover:text-green-500 transition-colors">Completed</h3>
-               <div className="p-2 bg-green-500/10 rounded-full">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  className="h-4 w-4 text-green-500"
-                >
-                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                  <polyline points="22 4 12 14.01 9 11.01" />
-                </svg>
-               </div>
+
+          <div className="group rounded-xl border border-border/50 bg-card/60 backdrop-blur-sm p-5 transition-all hover:border-sage/30 hover:bg-card/80">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Done</span>
+              <div className="p-1.5 rounded-md bg-sage/10">
+                <CheckCircle className="h-3.5 w-3.5 text-sage" />
+              </div>
             </div>
-            <div className="text-3xl font-bold tracking-tight">
-              {cards.filter((c) => c.status === 'COMPLETED').length}
-            </div>
-            <p className="text-xs text-muted-foreground mt-1">
-              Offers & Rejections
-            </p>
+            <div className="text-3xl font-semibold tracking-tight">{completedCount}</div>
+            <p className="text-xs text-muted-foreground mt-1">completed</p>
           </div>
         </div>
 
-        <div className="flex flex-col gap-8">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        {/* Board Header */}
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <h2 className="text-3xl font-bold tracking-tight">Board</h2>
-              <p className="text-muted-foreground mt-1">
-                Manage your applications and track your progress.
+              <h2 className="font-display text-3xl tracking-tight">Your Board</h2>
+              <p className="text-sm text-muted-foreground mt-1">
+                Drag cards between columns to update their status.
               </p>
             </div>
-            <div className="flex items-center gap-3 bg-card p-1.5 rounded-lg border shadow-sm">
-              <Search className="h-4 w-4 text-muted-foreground ml-2" />
+            <div className="flex items-center gap-2 bg-card/60 backdrop-blur-sm px-3 py-1.5 rounded-lg border border-border/50">
+              <Search className="h-4 w-4 text-muted-foreground" />
               <input
                 type="text"
-                placeholder="Filter jobs..."
+                placeholder="Filter by company or role..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-8 w-full md:w-[250px] bg-transparent text-sm placeholder:text-muted-foreground focus:outline-none"
+                className="h-8 w-full md:w-[240px] bg-transparent text-sm placeholder:text-muted-foreground/60 focus:outline-none font-body"
               />
             </div>
           </div>
-          
-          <div className="w-full">
-            <UrlInput onAddJob={handleAddJob} />
-          </div>
 
-          <div className="overflow-x-auto pb-4">
+          <UrlInput onAddJob={handleAddJob} />
+
+          <div className="overflow-x-auto pb-4 -mx-4 px-4 sm:mx-0 sm:px-0">
             <KanbanBoard
               columns={COLUMNS}
               cards={filteredCards}

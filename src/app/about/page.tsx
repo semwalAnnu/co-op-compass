@@ -1,99 +1,145 @@
+'use client';
+
 import Link from 'next/link';
+import { motion } from 'framer-motion';
+import { ArrowRight, Compass, Map, Target, Zap, Shield, Globe } from 'lucide-react';
+
+const fadeUp = {
+  initial: { opacity: 0, y: 16 },
+  animate: { opacity: 1, y: 0 },
+};
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen py-16 px-4 sm:px-6 lg:px-8">
-      {/* Hero Section */}
-      <section className="max-w-4xl mx-auto text-center mb-16">
-        <h1 className="text-4xl font-bold mb-6">About Co-Op Compass</h1>
-        <p className="text-xl text-gray-600 dark:text-black-300">
-          Co-Op Compass is your personal co-op application navigator&mdash;designed for students by students. 
-          Track every deadline, organize your tasks in a drag-and-drop Kanban board, and get real-time 
-          updates on your application status&mdash;no more spreadsheets or sticky notes!
-        </p>
-      </section>
+    <div className="min-h-screen topo-bg">
+      <div className="relative z-10">
+        {/* Hero */}
+        <section className="max-w-3xl mx-auto text-center pt-20 pb-16 px-6">
+          <motion.div
+            {...fadeUp}
+            transition={{ duration: 0.5 }}
+            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-border/60 bg-card/50 backdrop-blur-sm mb-6"
+          >
+            <Compass className="w-3.5 h-3.5 text-copper" />
+            <span className="text-xs font-mono tracking-wide text-muted-foreground uppercase">About</span>
+          </motion.div>
 
-      <section className="max-w-4xl mx-auto mb-16">
-        <h2 className="text-2xl font-bold mb-4">Why We Built It</h2>
-        <p className="text-black-600 dark:text-black-300">
-          In today&apos;s competitive co-op market, staying organized can mean the difference between 
-          securing that dream placement or missing out. We saw how manual tracking often leads to 
-          missed deadlines and lost opportunities, so we built Co-Op Compass to simplify the entire 
-          workflow&mdash;from research and application to offer acceptance.
-        </p>
-      </section>
+          <motion.h1
+            {...fadeUp}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="font-display text-4xl sm:text-5xl tracking-tight mb-6"
+          >
+            Built for the <span className="italic text-copper">co-op grind</span>
+          </motion.h1>
 
-      {/* Features Grid */}
-      <section className="max-w-4xl mx-auto mb-16">
-        <h2 className="text-2xl font-bold mb-6">Key Features</h2>
-        <div className="feature-grid">
-          {[
-            ['🔍', 'Dashboard Overview', 'See all your applications at a glance with status filters and progress indicators.'],
-            ['🗂️', 'Kanban Workflow', 'Drag-and-drop your roles through "To Apply," "Applied," "Interview," and "Offer."'],
-            ['🔔', 'Real-Time Alerts', 'Get instant notifications when deadlines approach or statuses change.'],
-            ['🔒', 'Secure Auth', 'Sign in with GitHub OAuth and enjoy JWT-backed sessions for maximum security.'],
-            ['☁️', 'Serverless Scale', 'Built on Cloudflare Workers + KV for lightning-fast performance at the edge.'],
-            ['🚀', 'Zero-Downtime Deploys', 'Continuous delivery with Vercel & Playwright E2E tests ensures your app is always live.']
-          ].map(([emoji, title, desc]) => (
-            <div key={title} className="p-6 rounded-lg bg-white dark:bg-gray-800 shadow-lg">
-              <div className="text-3xl mb-2">{emoji}</div>
-              <h3 className="font-bold text-white mb-2">{title}</h3>
-              <p className="text-gray-600 dark:text-gray-300">{desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+          <motion.p
+            {...fadeUp}
+            transition={{ duration: 0.5, delay: 0.2 }}
+            className="text-lg text-muted-foreground leading-relaxed max-w-2xl mx-auto"
+          >
+            Co-Op Compass is your personal application navigator. Track every deadline,
+            organize your pipeline in a drag-and-drop Kanban board, and stop losing
+            opportunities to spreadsheet chaos.
+          </motion.p>
+        </section>
 
-      {/* How It Works */}
-      <section className="max-w-4xl mx-auto mb-16">
-        <h2 className="text-2xl font-bold mb-6">How It Works</h2>
-        <div className="space-y-8">
-          {[
-            ['Sign Up & Connect', 'Create an account via GitHub OAuth—no extra forms or passwords.'],
-            ['Add Your Roles', 'Paste in job links or fill out company, role, and deadline fields.'],
-            ['Track & Update', 'Move cards through your personalized Kanban. Receive automatic reminders before each deadline.']
-          ].map(([title, desc], index) => (
-            <div key={title} className="flex items-start">
-              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center mr-4">
-                {index + 1}
-              </div>
-              <div>
-                <h3 className="font-bold mb-1">{title}</h3>
-                <p className="text-gray-600 dark:text-black-300">{desc}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
+        {/* Why */}
+        <section className="max-w-3xl mx-auto px-6 pb-16">
+          <motion.div
+            {...fadeUp}
+            transition={{ duration: 0.5, delay: 0.3 }}
+            className="rounded-xl border border-border/40 bg-card/40 backdrop-blur-sm p-8"
+          >
+            <h2 className="font-display text-2xl tracking-tight mb-4">Why we built this</h2>
+            <p className="text-muted-foreground leading-relaxed">
+              In a competitive co-op market, staying organized is the difference between landing
+              a placement and missing out. Manual tracking leads to missed deadlines and lost
+              opportunities. Co-Op Compass simplifies the entire workflow &mdash; from finding
+              roles to tracking your progress through each stage.
+            </p>
+          </motion.div>
+        </section>
 
-      {/* Tech Stack */}
-      <section className="max-w-4xl mx-auto mb-16">
-        <div className="tech-stack">
-          <h2 className="text-2xl font-bold mb-4">Built With</h2>
-          <ul className="space-y-2 text-gray-600 dark:text-black-300">
-            <li>• Next.js 14 & React</li>
-            <li>• Tailwind CSS</li>
-            <li>• Cloudflare Workers + KV</li>
-            <li>• Vercel & GitHub Actions</li>
-            <li>• Playwright E2E Testing</li>
-          </ul>
-        </div>
-      </section>
+        {/* Features */}
+        <section className="max-w-3xl mx-auto px-6 pb-16">
+          <motion.h2
+            {...fadeUp}
+            transition={{ duration: 0.5 }}
+            className="font-display text-2xl tracking-tight mb-8"
+          >
+            What you get
+          </motion.h2>
 
-      {/* CTA */}
-      <section className="max-w-4xl mx-auto text-center">
-        <h2 className="text-2xl font-bold mb-4">Get Involved</h2>
-        <p className="text-gray-600 dark:text-black-300 mb-6">
-          We&apos;re always improving! If you have feedback or want to contribute, open an issue on our 
-          GitHub or drop us a line at support@coopcompass.app.
-        </p>
-        <Link 
-          href="/dashboard" 
-          className="inline-block px-8 py-3 bg-primary text-black rounded-lg shadow-md hover:bg-primary-light transition-all"
-        >
-          Try Co-Op Compass Now
-        </Link>
-      </section>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {[
+              { icon: Map, title: 'Kanban Workflow', desc: 'Drag and drop applications through your pipeline stages.' },
+              { icon: Target, title: 'Auto-Extract', desc: 'Paste a URL and we pull the job title, company, and logo.' },
+              { icon: Zap, title: 'Edge-Fast', desc: 'Built on Cloudflare Workers for sub-50ms responses worldwide.' },
+              { icon: Shield, title: 'Secure by Default', desc: 'Clerk auth with ownership validation on every request.' },
+              { icon: Globe, title: 'Works Everywhere', desc: 'Responsive design that works on desktop, tablet, and mobile.' },
+              { icon: Compass, title: 'Zero Config', desc: 'Sign up and start tracking. No setup, no onboarding walls.' },
+            ].map(({ icon: Icon, title, desc }, i) => (
+              <motion.div
+                key={title}
+                {...fadeUp}
+                transition={{ duration: 0.4, delay: 0.05 * i }}
+                className="group rounded-xl border border-border/40 bg-card/40 backdrop-blur-sm p-5 transition-all hover:border-copper/20 hover:bg-card/60"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="p-2 rounded-md bg-copper/8 mt-0.5">
+                    <Icon className="w-4 h-4 text-copper" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-sm mb-1">{title}</h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed">{desc}</p>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </section>
+
+        {/* Tech Stack */}
+        <section className="max-w-3xl mx-auto px-6 pb-16">
+          <h2 className="font-display text-2xl tracking-tight mb-6">Built with</h2>
+          <div className="flex flex-wrap gap-2">
+            {[
+              'Next.js 16',
+              'React 19',
+              'Tailwind CSS v4',
+              'Cloudflare Workers',
+              'Cloudflare KV',
+              'Hono.js',
+              'Clerk Auth',
+              'Vercel',
+            ].map(tech => (
+              <span
+                key={tech}
+                className="px-3 py-1.5 rounded-md bg-card/50 border border-border/40 text-xs font-mono text-muted-foreground"
+              >
+                {tech}
+              </span>
+            ))}
+          </div>
+        </section>
+
+        {/* CTA */}
+        <section className="max-w-3xl mx-auto text-center px-6 pb-24">
+          <div className="rounded-xl border border-border/40 bg-card/40 backdrop-blur-sm p-10">
+            <h2 className="font-display text-2xl tracking-tight mb-3">Ready to navigate?</h2>
+            <p className="text-muted-foreground mb-6 text-sm">
+              Start tracking your applications in under a minute.
+            </p>
+            <Link
+              href="/dashboard"
+              className="group inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground rounded-lg text-sm font-semibold hover:shadow-lg hover:shadow-primary/20 hover:-translate-y-0.5 transition-all"
+            >
+              Open Dashboard
+              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          </div>
+        </section>
+      </div>
     </div>
   );
 }

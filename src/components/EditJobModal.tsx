@@ -30,7 +30,6 @@ export default function EditJobModal({ card, isOpen, onClose, onSave }: EditJobM
     deadline: '',
   });
 
-  // Update form data when card changes
   useEffect(() => {
     if (card) {
       setFormData({
@@ -61,27 +60,24 @@ export default function EditJobModal({ card, isOpen, onClose, onSave }: EditJobM
   };
 
   const handleInputChange = (field: string, value: string) => {
-    setFormData(prev => ({
-      ...prev,
-      [field]: value
-    }));
+    setFormData(prev => ({ ...prev, [field]: value }));
   };
 
   if (!card) return null;
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md bg-card border-border/60">
         <DialogHeader>
-          <DialogTitle>Edit Job</DialogTitle>
-          <DialogDescription>
-            Update the job details below
+          <DialogTitle className="font-display text-xl">Edit Application</DialogTitle>
+          <DialogDescription className="text-sm text-muted-foreground">
+            Update the details for this job application.
           </DialogDescription>
         </DialogHeader>
-        
-        <form onSubmit={handleSubmit} className="space-y-4">
+
+        <form onSubmit={handleSubmit} className="space-y-4 pt-2">
           <div className="space-y-2">
-            <Label htmlFor="role">
+            <Label htmlFor="role" className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
               Job Title <span className="text-destructive">*</span>
             </Label>
             <Input
@@ -90,11 +86,12 @@ export default function EditJobModal({ card, isOpen, onClose, onSave }: EditJobM
               onChange={(e) => handleInputChange('role', e.target.value)}
               placeholder="e.g., Software Engineer Intern"
               required
+              className="bg-background/50"
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="company">
+            <Label htmlFor="company" className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
               Company <span className="text-destructive">*</span>
             </Label>
             <Input
@@ -103,11 +100,12 @@ export default function EditJobModal({ card, isOpen, onClose, onSave }: EditJobM
               onChange={(e) => handleInputChange('company', e.target.value)}
               placeholder="e.g., Google"
               required
+              className="bg-background/50"
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="url">
+            <Label htmlFor="url" className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
               Job URL <span className="text-destructive">*</span>
             </Label>
             <Input
@@ -117,11 +115,12 @@ export default function EditJobModal({ card, isOpen, onClose, onSave }: EditJobM
               onChange={(e) => handleInputChange('url', e.target.value)}
               placeholder="https://..."
               required
+              className="bg-background/50"
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="location">
+            <Label htmlFor="location" className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
               Location
             </Label>
             <Input
@@ -129,32 +128,28 @@ export default function EditJobModal({ card, isOpen, onClose, onSave }: EditJobM
               value={formData.location}
               onChange={(e) => handleInputChange('location', e.target.value)}
               placeholder="e.g., San Francisco, CA"
+              className="bg-background/50"
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="deadline">
+            <Label htmlFor="deadline" className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
               Deadline
             </Label>
             <Input
               id="deadline"
               value={formData.deadline}
               onChange={(e) => handleInputChange('deadline', e.target.value)}
-              placeholder="e.g., December 31, 2024"
+              placeholder="e.g., December 31, 2025"
+              className="bg-background/50"
             />
           </div>
 
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onClose}
-            >
+          <DialogFooter className="pt-2">
+            <Button type="button" variant="outline" onClick={onClose} className="border-border/60">
               Cancel
             </Button>
-            <Button 
-              type="submit"
-            >
+            <Button type="submit" className="bg-primary text-primary-foreground">
               Save Changes
             </Button>
           </DialogFooter>
@@ -162,4 +157,4 @@ export default function EditJobModal({ card, isOpen, onClose, onSave }: EditJobM
       </DialogContent>
     </Dialog>
   );
-} 
+}

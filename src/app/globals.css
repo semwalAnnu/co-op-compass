@@ -28,28 +28,45 @@
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
 
+  --color-copper: var(--copper);
+  --color-copper-light: var(--copper-light);
+  --color-sage: var(--sage);
+  --color-sage-light: var(--sage-light);
+  --color-ocean: var(--ocean);
+
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
 
+  --font-display: var(--font-instrument-serif);
+  --font-body: var(--font-dm-sans);
+  --font-mono: var(--font-jetbrains-mono);
+
   --animate-accordion-down: accordion-down 0.2s ease-out;
   --animate-accordion-up: accordion-up 0.2s ease-out;
+  --animate-fade-in: fade-in 0.5s ease-out;
+  --animate-slide-up: slide-up 0.5s ease-out;
+  --animate-slide-down: slide-down 0.3s ease-out;
 
   @keyframes accordion-down {
-    from {
-      height: 0;
-    }
-    to {
-      height: var(--radix-accordion-content-height);
-    }
+    from { height: 0; }
+    to { height: var(--radix-accordion-content-height); }
   }
   @keyframes accordion-up {
-    from {
-      height: var(--radix-accordion-content-height);
-    }
-    to {
-      height: 0;
-    }
+    from { height: var(--radix-accordion-content-height); }
+    to { height: 0; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes slide-up {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slide-down {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 }
 
@@ -61,75 +78,84 @@
   }
 }
 
-/*
-  The default border color has changed to `currentColor` in Tailwind CSS v4,
-  so we've added these compatible utilities that we use in our project.
-*/
 @utility border-border {
   border-color: var(--border);
 }
 
-
+/* ===== LIGHT THEME (warm parchment) ===== */
 :root {
-  --background: #f4f4f5; /* zinc-100 */
-  --foreground: #09090b; /* zinc-950 */
-  
-  --card: #ffffff;
-  --card-foreground: #09090b;
-  
-  --popover: #ffffff;
-  --popover-foreground: #09090b;
-  
-  --primary: #18181b; /* zinc-900 */
-  --primary-foreground: #fafafa; /* zinc-50 */
-  
-  --secondary: #e4e4e7; /* zinc-200 */
-  --secondary-foreground: #18181b;
-  
-  --muted: #e4e4e7;
-  --muted-foreground: #71717a; /* zinc-500 */
-  
-  --accent: #e4e4e7;
-  --accent-foreground: #18181b;
-  
-  --destructive: #ef4444;
-  --destructive-foreground: #fafafa;
-  
-  --border: #d4d4d8; /* zinc-300 */
-  --input: #d4d4d8;
-  --ring: #18181b;
-  
-  --radius: 0.5rem;
+  --background: #f3ede4;
+  --foreground: #1c1917;
+
+  --card: #faf7f2;
+  --card-foreground: #1c1917;
+
+  --popover: #faf7f2;
+  --popover-foreground: #1c1917;
+
+  --primary: #b5622a;
+  --primary-foreground: #faf7f2;
+
+  --secondary: #e8e0d4;
+  --secondary-foreground: #3d3630;
+
+  --muted: #e8e0d4;
+  --muted-foreground: #857a6e;
+
+  --accent: #e8e0d4;
+  --accent-foreground: #3d3630;
+
+  --destructive: #b83a3a;
+  --destructive-foreground: #faf7f2;
+
+  --border: #d5cbbe;
+  --input: #e8e0d4;
+  --ring: #b5622a;
+
+  --radius: 0.625rem;
+
+  --copper: #b5622a;
+  --copper-light: #d4873a;
+  --sage: #4a7a52;
+  --sage-light: #6b9f74;
+  --ocean: #3d7a9e;
 }
 
+/* ===== DARK THEME (deep ink with warmth) ===== */
 .dark {
-  --background: #020202; /* Nearly black */
-  --foreground: #fafafa;
-  
-  --card: #09090b; /* Deep zinc */
-  --card-foreground: #fafafa;
-  
-  --popover: #09090b;
-  --popover-foreground: #fafafa;
-  
-  --primary: #fafafa;
-  --primary-foreground: #18181b;
-  
-  --secondary: #18181b; /* Zinc-900 */
-  --secondary-foreground: #fafafa;
-  
-  --muted: #18181b;
-  --muted-foreground: #a1a1aa;
-  
-  --accent: #18181b;
-  --accent-foreground: #fafafa;
-  
-  --destructive: #7f1d1d;
-  --destructive-foreground: #fafafa;
-  
-  --border: #27272a; /* Zinc-800 */
-  --input: #27272a;
-  --ring: #d4d4d8;
+  --background: #0e1014;
+  --foreground: #e4dfd6;
+
+  --card: #161921;
+  --card-foreground: #e4dfd6;
+
+  --popover: #161921;
+  --popover-foreground: #e4dfd6;
+
+  --primary: #d4873a;
+  --primary-foreground: #0e1014;
+
+  --secondary: #1e222c;
+  --secondary-foreground: #b5ad9e;
+
+  --muted: #1e222c;
+  --muted-foreground: #78716a;
+
+  --accent: #1e222c;
+  --accent-foreground: #e4dfd6;
+
+  --destructive: #c44040;
+  --destructive-foreground: #e4dfd6;
+
+  --border: #2a2e38;
+  --input: #1e222c;
+  --ring: #d4873a;
+
+  --copper: #d4873a;
+  --copper-light: #e8a05c;
+  --sage: #6b9f74;
+  --sage-light: #8fbf96;
+  --ocean: #5a9ec4;
 }
 
 @layer base {
@@ -138,13 +164,74 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-family: var(--font-dm-sans), system-ui, sans-serif;
   }
 }
 
-/* Custom scrollbar for a cleaner look */
+/* ===== TOPOGRAPHIC BACKGROUND ===== */
+.topo-bg {
+  position: relative;
+}
+
+.topo-bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.035;
+  pointer-events: none;
+  background-image:
+    radial-gradient(ellipse 600px 600px at 20% 30%, var(--copper) 0%, transparent 70%),
+    radial-gradient(ellipse 500px 500px at 75% 60%, var(--sage) 0%, transparent 70%),
+    radial-gradient(circle 300px at 50% 80%, var(--ocean) 0%, transparent 70%);
+  z-index: 0;
+}
+
+.dark .topo-bg::before {
+  opacity: 0.06;
+}
+
+/* Contour lines effect */
+.topo-lines {
+  position: relative;
+}
+
+.topo-lines::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.025;
+  background-image:
+    repeating-radial-gradient(circle at 25% 25%, transparent 0, transparent 40px, var(--copper) 41px, transparent 42px),
+    repeating-radial-gradient(circle at 70% 55%, transparent 0, transparent 55px, var(--sage) 56px, transparent 57px),
+    repeating-radial-gradient(circle at 45% 80%, transparent 0, transparent 35px, var(--ocean) 36px, transparent 37px);
+  z-index: 0;
+}
+
+.dark .topo-lines::after {
+  opacity: 0.04;
+}
+
+/* Grain texture overlay */
+.grain::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.12;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
+
+.dark .grain::before {
+  opacity: 0.06;
+}
+
+/* ===== CUSTOM SCROLLBAR ===== */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -152,9 +239,48 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  @apply bg-zinc-300 dark:bg-zinc-700 rounded-full;
+  background: var(--border);
+  border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  @apply bg-zinc-400 dark:bg-zinc-600;
+  background: var(--muted-foreground);
+}
+
+/* ===== UTILITY ANIMATIONS ===== */
+.stagger-1 { animation-delay: 0.05s; }
+.stagger-2 { animation-delay: 0.1s; }
+.stagger-3 { animation-delay: 0.15s; }
+.stagger-4 { animation-delay: 0.2s; }
+.stagger-5 { animation-delay: 0.25s; }
+
+/* ===== COMPASS LOGO ===== */
+.compass-mark {
+  position: relative;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  border: 2px solid var(--copper);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.compass-mark::before {
+  content: '';
+  position: absolute;
+  width: 2px;
+  height: 60%;
+  background: linear-gradient(to bottom, var(--copper) 50%, var(--sage) 50%);
+  border-radius: 1px;
+  transform: rotate(-20deg);
+}
+
+.compass-mark::after {
+  content: '';
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--copper);
 }

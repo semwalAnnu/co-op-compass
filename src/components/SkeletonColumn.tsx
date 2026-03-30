@@ -2,9 +2,15 @@ import SkeletonCard from "./SkeletonCard";
 
 export default function SkeletonColumn() {
   return (
-    <div className="flex flex-col flex-shrink-0 w-80 bg-gray-100 rounded-lg p-4">
-      <div className="h-6 bg-gray-200 rounded w-1/2 mb-4"></div>
-      <div className="space-y-4">
+    <div className="flex flex-col rounded-xl border border-border/40 bg-card/30 backdrop-blur-sm">
+      <div className="p-4 flex items-center justify-between">
+        <div className="flex items-center gap-2.5">
+          <div className="w-2 h-2 rounded-full bg-secondary/60 animate-pulse" />
+          <div className="h-3.5 bg-secondary/60 rounded w-20 animate-pulse" />
+        </div>
+        <div className="h-3 bg-secondary/40 rounded w-4 animate-pulse" />
+      </div>
+      <div className="px-3 pb-3 space-y-2.5">
         <SkeletonCard />
         <SkeletonCard />
         <SkeletonCard />
