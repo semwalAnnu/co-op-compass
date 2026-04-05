@@ -14,7 +14,9 @@ const CardSchema = z.object({
   status: z.enum(['TO_APPLY', 'IN_PROGRESS', 'COMPLETED']),
   location: z.string().optional(),
   deadline: z.string().optional(),
-  companyLogo: z.string().optional()
+  companyLogo: z.string().optional(),
+  createdAt: z.string().optional(),
+  statusChangedAt: z.string().optional()
 });
 
 type Card = z.infer<typeof CardSchema>;

@@ -33,4 +33,6 @@ export interface Card {
   location?: string;
   deadline?: string;
   companyLogo?: string;
+  createdAt?: string;
+  statusChangedAt?: string;
 }

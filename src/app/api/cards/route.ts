@@ -14,10 +14,13 @@ export async function POST(req: NextRequest) {
 
   try {
     const cardData = await req.json();
+    const now = new Date().toISOString();
     const cardToSave: Card = {
       ...cardData,
       userId: userId,
       id: cardData.id || crypto.randomUUID(),
+      createdAt: now,
+      statusChangedAt: now,
     };
     logger.info('[API Route /cards] Authorized. Creating card for user:', { userId, cardId: cardToSave.id });
     // Cast to any or Record<string, unknown> to satisfy the strict signature if needed, or rely on structural typing

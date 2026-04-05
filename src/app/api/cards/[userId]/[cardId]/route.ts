@@ -26,11 +26,12 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ user
   }
 
   try {
-    const cardData = await req.json(); 
+    const cardData = await req.json();
     const cardToUpdate: Card = {
       ...cardData,
-      userId: pathUserId, 
+      userId: pathUserId,
       id: cardId,
+      statusChangedAt: new Date().toISOString(),
     };
 
     logger.info(`[API Route /cards/[userId]/[cardId]] Authorized. Updating card:`, { pathUserId, cardId, cardDataIsPresent: !!cardData });

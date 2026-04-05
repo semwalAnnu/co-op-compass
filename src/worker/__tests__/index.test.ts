@@ -26,6 +26,8 @@ function makeCard(overrides: Partial<{
   role: string;
   url: string;
   status: string;
+  createdAt: string;
+  statusChangedAt: string;
 }> = {}) {
   return {
     id: overrides.id ?? 'card-1',
@@ -34,6 +36,8 @@ function makeCard(overrides: Partial<{
     role: overrides.role ?? 'Software Engineer',
     url: overrides.url ?? 'https://example.com/job',
     status: overrides.status ?? 'TO_APPLY',
+    createdAt: overrides.createdAt ?? '2026-04-02T00:00:00.000Z',
+    statusChangedAt: overrides.statusChangedAt ?? '2026-04-02T00:00:00.000Z',
   };
 }
 
