@@ -28,13 +28,48 @@ const app = new Hono<{ Bindings: Env }>();
 
 // Enable CORS for all routes with specific configuration
 app.use('*', cors({
-  origin: '*',
+  origin: [
+    'https://co-op-compass-tvb6.vercel.app',
+    'http://localhost:3000',
+  ],
   allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowHeaders: ['Content-Type', 'Authorization', 'x-api-secret'],
   exposeHeaders: ['Content-Length'],
   maxAge: 600,
   credentials: true,
 }));
+
+// Rate limiting middleware — 60 requests per minute per user
+app.use('/cards/*', async (c, next) => {
+  const secret = c.req.header('x-api-secret');
+  if (!secret || secret !== c.env.API_SECRET) {
+    await next();
+    return;
+  }
+
+  const url = new URL(c.req.url);
+  const pathParts = url.pathname.split('/').filter(Boolean);
+  let userId = pathParts[1];
+
+  if (!userId && c.req.method === 'POST') {
+    await next();
+    return;
+  }
+
+  if (userId) {
+    const rateLimitKey = `ratelimit:${userId}`;
+    const current = await c.env.CARDS.get(rateLimitKey);
+    const count = current ? parseInt(current, 10) : 0;
+
+    if (count >= 60) {
+      return c.json({ error: 'Rate limit exceeded. Try again later.' }, 429);
+    }
+
+    await c.env.CARDS.put(rateLimitKey, String(count + 1), { expirationTtl: 60 });
+  }
+
+  await next();
+});
 
 // Auth Middleware
 app.use('*', async (c, next) => {

@@ -9,6 +9,7 @@ import KanbanBoard from "@/components/KanbanBoard";
 import UrlInput from "@/components/UrlInput";
 import EditJobModal from "@/components/EditJobModal";
 import SkeletonColumn from "@/components/SkeletonColumn";
+import ErrorBoundary from "@/components/ErrorBoundary";
 import type { Card } from '@/types/User';
 
 const COLUMNS = [
@@ -189,6 +190,7 @@ export default function DashboardPage() {
 
   if (isLoading) {
     return (
+      <ErrorBoundary>
       <div className="min-h-screen topo-bg">
         <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-10 max-w-[1400px] relative z-10">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -198,6 +200,7 @@ export default function DashboardPage() {
           </div>
         </main>
       </div>
+      </ErrorBoundary>
     );
   }
 
@@ -210,6 +213,7 @@ export default function DashboardPage() {
   const completedCount = cards.filter((c) => c.status === 'COMPLETED').length;
 
   return (
+    <ErrorBoundary>
     <div className="min-h-full topo-bg">
       <main className="container relative z-10 mx-auto px-4 sm:px-6 lg:px-8 py-8 max-w-[1400px]">
         {/* Stats Row */}
@@ -291,5 +295,6 @@ export default function DashboardPage() {
         />
       </main>
     </div>
+    </ErrorBoundary>
   );
 }
