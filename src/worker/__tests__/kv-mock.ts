@@ -1,9 +1,16 @@
-export function createMockKV(): KVNamespace {
+import type { KVNamespace } from '@cloudflare/workers-types';
+
+export function createMockKV(): KVNamespace & { store: Map<string, string> } {
   const store = new Map<string, string>();
 
   return {
+    store,
     get: async (key: string) => store.get(key) ?? null,
-    put: async (key: string, value: string) => {
+    put: async (key: string, value: string, options?: { expirationTtl?: number }) => {
+      // Cloudflare rejects TTLs under 60 seconds, so the mock does too.
+      if (options?.expirationTtl !== undefined && options.expirationTtl < 60) {
+        throw new Error(`Invalid expiration_ttl of ${options.expirationTtl}`);
+      }
       store.set(key, value);
     },
     delete: async (key: string) => {
@@ -15,5 +22,5 @@ export function createMockKV(): KVNamespace {
         .map((name) => ({ name }));
       return { keys, list_complete: true, cacheStatus: null };
     },
-  } as unknown as KVNamespace;
+  } as unknown as KVNamespace & { store: Map<string, string> };
 }

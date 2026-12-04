@@ -1,201 +1,61 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
-import { z } from 'zod';
-import { zValidator } from '@hono/zod-validator';
-import { KVNamespace } from '@cloudflare/workers-types';
+import { allowedOrigins, type AppEnv } from './env';
+import { auth, type JwksResolver } from './middleware/auth';
+import { handleError, handleNotFound } from './middleware/errors';
+import { requestLog } from './middleware/logger';
+import { rateLimit } from './middleware/rateLimit';
+import { applications } from './routes/applications';
+import { events } from './routes/events';
+import { extract } from './routes/extract';
 
-// Define the Card schema
-const CardSchema = z.object({
-  id: z.string(),
-  userId: z.string(),
-  company: z.string(),
-  role: z.string(),
-  url: z.string(),
-  status: z.enum(['TO_APPLY', 'IN_PROGRESS', 'COMPLETED']),
-  location: z.string().optional(),
-  deadline: z.string().optional(),
-  companyLogo: z.string().optional(),
-  createdAt: z.string().optional(),
-  statusChangedAt: z.string().optional()
-});
-
-type Card = z.infer<typeof CardSchema>;
-
-interface Env {
-  CARDS: KVNamespace;
-  API_SECRET: string;
+export interface AppDeps {
+  getJwks?: JwksResolver;
+  now?: () => Date;
+  log?: (line: string) => void;
+  limits?: { general: number; extract: number };
+  extractTimeoutMs?: number;
 }
 
-const app = new Hono<{ Bindings: Env }>();
+export function createApp(deps: AppDeps = {}) {
+  const now = deps.now ?? (() => new Date());
+  const limits = deps.limits ?? { general: 120, extract: 20 };
+  const app = new Hono<AppEnv>();
 
-// Enable CORS for all routes with specific configuration
-app.use('*', cors({
-  origin: [
-    'https://co-op-compass-tvb6.vercel.app',
-    'http://localhost:3000',
-  ],
-  allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowHeaders: ['Content-Type', 'Authorization', 'x-api-secret'],
-  exposeHeaders: ['Content-Length'],
-  maxAge: 600,
-  credentials: true,
-}));
+  app.onError(handleError);
+  app.notFound(handleNotFound);
 
-// Rate limiting middleware — 60 requests per minute per user
-app.use('/cards/*', async (c, next) => {
-  const secret = c.req.header('x-api-secret');
-  if (!secret || secret !== c.env.API_SECRET) {
+  app.use('*', requestLog(deps.log ?? console.log));
+  app.use(
+    '*',
+    cors({
+      origin: (origin, c) => (allowedOrigins(c.env).includes(origin) ? origin : null),
+      allowMethods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+      allowHeaders: ['Authorization', 'Content-Type'],
+      exposeHeaders: ['RateLimit-Limit', 'RateLimit-Remaining', 'RateLimit-Reset', 'Retry-After'],
+      maxAge: 600,
+    }),
+  );
+  app.use('*', async (c, next) => {
+    c.set('now', now);
     await next();
-    return;
-  }
+  });
 
-  const url = new URL(c.req.url);
-  const pathParts = url.pathname.split('/').filter(Boolean);
-  let userId = pathParts[1];
+  app.get('/health', (c) => c.json({ status: 'ok' }));
 
-  if (!userId && c.req.method === 'POST') {
-    await next();
-    return;
-  }
+  app.use('/v1/*', auth(deps.getJwks));
+  app.use(
+    '/v1/*',
+    rateLimit((path) =>
+      path === '/v1/extract' ? { scope: 'extract', limit: limits.extract } : { scope: 'api', limit: limits.general },
+    ),
+  );
 
-  if (userId) {
-    const rateLimitKey = `ratelimit:${userId}`;
-    const current = await c.env.CARDS.get(rateLimitKey);
-    const count = current ? parseInt(current, 10) : 0;
+  app.route('/v1/applications', applications);
+  app.route('/v1/events', events);
+  app.route('/v1/extract', extract({ timeoutMs: deps.extractTimeoutMs }));
 
-    if (count >= 60) {
-      return c.json({ error: 'Rate limit exceeded. Try again later.' }, 429);
-    }
+  return app;
+}
 
-    await c.env.CARDS.put(rateLimitKey, String(count + 1), { expirationTtl: 60 });
-  }
-
-  await next();
-});
-
-// Auth Middleware
-app.use('*', async (c, next) => {
-  const secret = c.req.header('x-api-secret');
-  if (!secret || secret !== c.env.API_SECRET) {
-    return c.json({ error: 'Unauthorized' }, 401);
-  }
-  await next();
-});
-
-// Add a health check route
-app.get('/', (c) => c.json({ status: 'ok' }));
-
-// Helper to generate KV key
-const getCardKey = (userId: string, cardId: string) => `${userId}:${cardId}`;
-
-// Create a new card
-app.post('/cards', zValidator('json', CardSchema), async (c) => {
-  try {
-    const card = c.req.valid('json');
-    const key = getCardKey(card.userId, card.id);
-    await c.env.CARDS.put(key, JSON.stringify(card));
-    return c.json(card, 201);
-  } catch (error) {
-    console.error('Error creating card:', error);
-    return c.json({ error: 'Failed to create card' }, 500);
-  }
-});
-
-// Get all cards for a user
-app.get('/cards/:userId', async (c) => {
-  try {
-    const userId = c.req.param('userId');
-    if (!userId) {
-      console.error('Missing userId in request');
-      return c.json({ error: 'userId path parameter is required' }, 400);
-    }
-
-    const prefix = `${userId}:`;
-    const list = await c.env.CARDS.list({ prefix });
-    const cards: Card[] = [];
-
-    for (const key of list.keys) {
-      try {
-        const value = await c.env.CARDS.get(key.name);
-        if (value) {
-          const parsedCard = JSON.parse(value) as Card;
-          if (!parsedCard.id || !parsedCard.userId || !parsedCard.status) {
-            console.error(`Invalid card data for key ${key.name}:`, parsedCard);
-            continue;
-          }
-          cards.push(parsedCard);
-        }
-      } catch (e) {
-        console.error(`Failed to process card with key ${key.name}:`, e);
-      }
-    }
-
-    return c.json(cards);
-  } catch (error) {
-    console.error('Error in GET /cards/:userId:', error);
-    return c.json({ error: 'Internal server error' }, 500);
-  }
-});
-
-// Get a specific card
-app.get('/cards/:userId/:cardId', async (c) => {
-  try {
-    const { userId, cardId } = c.req.param();
-    const key = getCardKey(userId, cardId);
-    const value = await c.env.CARDS.get(key);
-    if (!value) {
-      return c.json({ error: 'Card not found' }, 404);
-    }
-    return c.json(JSON.parse(value));
-  } catch (error) {
-    console.error('Error getting card:', error);
-    return c.json({ error: 'Failed to get card' }, 500);
-  }
-});
-
-// Update a card
-app.put('/cards/:userId/:cardId', zValidator('json', CardSchema), async (c) => {
-  try {
-    const cardData = c.req.valid('json');
-    const { userId, cardId } = c.req.param();
-
-    if (cardData.userId !== userId || cardData.id !== cardId) {
-      return c.json({ error: 'Card ID or User ID mismatch in payload vs. path' }, 400);
-    }
-
-    const key = getCardKey(userId, cardId);
-    const existing = await c.env.CARDS.get(key);
-    
-    if (!existing) {
-      return c.json({ error: 'Card not found' }, 404);
-    }
-
-    await c.env.CARDS.put(key, JSON.stringify(cardData));
-    return c.json(cardData);
-  } catch (error) {
-    console.error('Error updating card:', error);
-    return c.json({ error: 'Failed to update card' }, 500);
-  }
-});
-
-// Delete a card
-app.delete('/cards/:userId/:cardId', async (c) => {
-  try {
-    const { userId, cardId } = c.req.param();
-    const key = getCardKey(userId, cardId);
-    
-    const existing = await c.env.CARDS.get(key);
-    if (!existing) {
-      return c.json({ error: 'Card not found' }, 404);
-    }
-
-    await c.env.CARDS.delete(key);
-    return c.json({ success: true });
-  } catch (error) {
-    console.error('Error deleting card:', error);
-    return c.json({ error: 'Failed to delete card' }, 500);
-  }
-});
-
-// Export the worker
-export default app;
+export default createApp();
