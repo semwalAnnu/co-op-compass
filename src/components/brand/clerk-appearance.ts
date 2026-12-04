@@ -1,0 +1,25 @@
+export const clerkAppearance = {
+  variables: {
+    colorPrimary: "var(--meridian)",
+    colorText: "var(--ink)",
+    colorTextSecondary: "var(--ink-muted)",
+    colorBackground: "var(--surface-raised)",
+    colorInputBackground: "var(--surface)",
+    colorInputText: "var(--ink)",
+    colorNeutral: "var(--ink)",
+    colorDanger: "var(--danger)",
+    colorTextOnPrimaryBackground: "var(--meridian-ink)",
+    fontFamily: "var(--font-geist-sans), system-ui, sans-serif",
+    fontSize: "14px",
+    borderRadius: "8px",
+  },
+  elements: {
+    card: "shadow-none border border-line",
+    rootBox: "w-full",
+    formButtonPrimary: "shadow-card normal-case text-sm font-medium",
+    footerActionLink: "text-meridian-text font-medium",
+    socialButtonsBlockButton: "border-line",
+    socialButtonsProviderIcon__github: "dark:invert",
+    headerTitle: "text-ink font-semibold",
+  },
+};

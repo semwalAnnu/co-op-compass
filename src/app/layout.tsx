@@ -1,60 +1,34 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
-import { DM_Sans, Instrument_Serif, JetBrains_Mono } from "next/font/google";
-import Nav from "./components/Nav";
-import Providers from "./providers";
-import { Toaster } from 'sonner';
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
+import { Providers } from "@/components/providers";
+import { clerkAppearance } from "@/components/brand/clerk-appearance";
 import "./globals.css";
 
-const dmSans = DM_Sans({
-  variable: "--font-dm-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const instrumentSerif = Instrument_Serif({
-  variable: "--font-instrument-serif",
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
-  weight: ["400", "500"],
-});
-
 export const metadata: Metadata = {
-  title: "Co-Op Compass",
-  description: "Your co-op job application tracker",
+  title: {
+    default: "Co-op Compass — Track every co-op application in one place",
+    template: "%s · Co-op Compass",
+  },
+  description:
+    "A fast, keyboard-friendly board for co-op and internship applications. Paste a posting link, track deadlines, and see where your search stands.",
+  applicationName: "Co-op Compass",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fbfbfc" },
+    { media: "(prefers-color-scheme: dark)", color: "#16171a" },
+  ],
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <ClerkProvider>
-      <html lang="en" suppressHydrationWarning>
-        <body className={`${dmSans.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} antialiased bg-background text-foreground min-h-screen grain`}>
-          <Providers>
-            <Nav />
-            <Toaster
-              richColors
-              position="bottom-right"
-              theme="system"
-              toastOptions={{
-                style: {
-                  fontFamily: 'var(--font-dm-sans)',
-                },
-              }}
-            />
-            <div className="pt-16 min-h-[calc(100vh-4rem)]">
-              {children}
-            </div>
-          </Providers>
+    <ClerkProvider appearance={clerkAppearance} signInUrl="/sign-in" signUpUrl="/sign-up">
+      <html lang="en" suppressHydrationWarning className={`${GeistSans.variable} ${GeistMono.variable}`}>
+        <body className="min-h-dvh">
+          <Providers>{children}</Providers>
         </body>
       </html>
     </ClerkProvider>
