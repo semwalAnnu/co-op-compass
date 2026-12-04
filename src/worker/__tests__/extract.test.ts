@@ -68,6 +68,8 @@ describe('POST /v1/extract', () => {
     const called = new URL(String(fetchMock.mock.calls[0][0]));
     expect(called.origin).toBe('https://api.microlink.io');
     expect(called.searchParams.get('url')).toBe('https://boards.greenhouse.io/shopify/jobs/1');
+    expect(called.searchParams.get('data.jsonld.selectorAll')).toBe('script[type="application/ld+json"]');
+    expect(called.searchParams.get('data.jsonld.attr')).toBe('text');
   });
 
   it('finds a JobPosting inside @graph with an array @type', async () => {

@@ -17,7 +17,12 @@ async function extractOne(url: string, timeoutMs: number, apiKey?: string): Prom
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetch(`${endpoint}?url=${encodeURIComponent(url)}`, { headers, signal: controller.signal });
+    const query = new URLSearchParams({
+      url,
+      'data.jsonld.selectorAll': 'script[type="application/ld+json"]',
+      'data.jsonld.attr': 'text',
+    });
+    const res = await fetch(`${endpoint}?${query}`, { headers, signal: controller.signal });
     if (!res.ok) return { ok: false, url, error: `Lookup failed (${res.status})` };
     const body = (await res.json()) as { status?: string; data?: unknown };
     if (body.status !== 'success') return { ok: false, url, error: 'Lookup failed' };
