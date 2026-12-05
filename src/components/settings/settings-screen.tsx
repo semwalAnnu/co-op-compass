@@ -21,6 +21,7 @@ import { useApplications } from "@/hooks/use-applications";
 import { downloadFile, toCSV, toJSON } from "@/lib/export";
 import { useRepo } from "@/lib/repo/context";
 import { errorMessage } from "@/lib/repo/types";
+import { DiscoverProfilePanel } from "./discover-profile-panel";
 
 function Section({ title, description, children }: { title: string; description: string; children: ReactNode }) {
   return (
@@ -115,6 +116,12 @@ export function SettingsScreen({ account }: { account?: ReactNode }) {
     <div className="mx-auto w-full max-w-5xl">
       <Section title="Export" description="Download everything you've tracked. CSV opens in any spreadsheet; JSON keeps every field.">
         <ExportPanel />
+      </Section>
+      <Section
+        title="Discover profile"
+        description="The skills and preferences used to rank postings. Your resume itself is never stored."
+      >
+        <DiscoverProfilePanel />
       </Section>
       {mode === "demo" ? (
         <>

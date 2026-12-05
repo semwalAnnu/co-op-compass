@@ -20,6 +20,8 @@ type AppState = {
   setBulkOpen: (open: boolean) => void;
   paletteOpen: boolean;
   setPaletteOpen: (open: boolean) => void;
+  discoverQuery: string;
+  setDiscoverQuery: (query: string) => void;
 };
 
 const AppStateContext = createContext<AppState | null>(null);
@@ -37,6 +39,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [quickAdd, setQuickAdd] = useState<{ open: boolean; status: Status }>({ open: false, status: "SAVED" });
   const [bulkOpen, setBulkOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [discoverQuery, setDiscoverQuery] = useState("");
 
   const value = useMemo<AppState>(
     () => ({
@@ -53,8 +56,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       setBulkOpen,
       paletteOpen,
       setPaletteOpen,
+      discoverQuery,
+      setDiscoverQuery,
     }),
-    [filters, view, openId, quickAdd, bulkOpen, paletteOpen],
+    [filters, view, openId, quickAdd, bulkOpen, paletteOpen, discoverQuery],
   );
 
   return <AppStateContext.Provider value={value}>{children}</AppStateContext.Provider>;
