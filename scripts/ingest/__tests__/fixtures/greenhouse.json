@@ -1,0 +1,43 @@
+{
+  "jobs": [
+    {
+      "id": 8194287,
+      "title": "Data Analyst, Intern",
+      "absolute_url": "https://stripe.com/jobs/search?gh_jid=8194287",
+      "location": {
+        "name": "Toronto"
+      },
+      "updated_at": "2026-11-19T12:10:05-05:00",
+      "first_published": "2026-10-01T11:05:36-04:00",
+      "content": "&lt;h2&gt;Who we are&lt;/h2&gt;\n&lt;h3&gt;About Stripe&lt;/h3&gt;\n&lt;p&gt;Stripe is a technology company focused on improving the conditions for economic growth and prosperity. We build programmable financial infrastructure, rethinking from first principles how financial services should work, to make it easier and cheaper for any business to start and scale. More than 10 million &lt;a href=&quot;https://stripe.com/customers&quot;&gt;businesses&lt;/a&gt; build on Stripe, spanning the economic frontier—from solo founders to established enterprises—united by a practical focus on growth. The most ambitious companies in the world use Stripe as core infrastructure to grow faster. They process trillions of dollars a year on Stripe, equivalent to around 1.6% of global GDP. While economic growth makes everyone better off, open markets also enable greater variety. When any business can easily serve a global customer base, the quality and diversity of products in the world increase, and craft and creativity are unleashed into the smallest niches. Our own growth is wholly contingent on the success of the businesses building on Stripe. We therefore invest back into our technology at an unusual rate. We make &lt;a href=&quot;https://stripe.com/roadmap&quot;&gt;upgrades to our products&lt;/a&gt; every single day to deliver compounding gains to our customers. We maintain some of the most &lt;a href=&quot;https://status.stripe.com/&quot;&gt;reliable APIs&lt;/a&gt;",
+      "company_name": "Stripe"
+    },
+    {
+      "id": 8241260,
+      "title": "High School Internship, Software Engineering (Summer 2027)",
+      "absolute_url": "https://stripe.com/jobs/search?gh_jid=8241260",
+      "location": {
+        "name": "Seattle, San Francisco"
+      },
+      "updated_at": "2026-11-19T12:12:22-05:00",
+      "first_published": "2026-09-30T11:38:09-04:00",
+      "content": "&lt;h2&gt;&lt;strong&gt;This role is intended for current high school students graduating in 2027 or later.&lt;/strong&gt;&lt;/h2&gt;\n&lt;h2&gt;&amp;nbsp;&lt;/h2&gt;\n&lt;h2&gt;&lt;strong&gt;Who we are&amp;nbsp;&lt;/strong&gt;&lt;/h2&gt;\n&lt;h3&gt;&lt;strong&gt;About Stripe&lt;/strong&gt;&lt;/h3&gt;\n&lt;p&gt;Stripe is a technology company focused on improving the conditions for economic growth and prosperity. We build programmable financial infrastructure, rethinking from first principles how financial services should work, to make it easier and cheaper for any business to start and scale. More than 10 million &lt;a href=&quot;https://stripe.com/customers&quot;&gt;businesses&lt;/a&gt; build on Stripe, spanning the economic frontier, from solo founders to established enterprises, united by a practical focus on growth. The most ambitious companies in the world use Stripe as core infrastructure to grow faster. They process trillions of dollars a year on Stripe, equivalent to around 1.6% of global GDP. While economic growth makes everyone better off, open markets also enable greater variety. When any business can easily serve a global customer base, the quality and diversity of products in the world increase, and craft and creativity are unleashed into the smallest niches.&lt;/p&gt;\n&lt;p&gt;\n&lt;ul&gt;\n&lt;li style=&quot;font-weight: 400;&quot;&gt;Experience programming through independent projects, research, coursework, competitions, open source contributions, a startup, or another setting. We work mostly in Ruby, Java, JavaScript, Go, and Scala. We believe new programming languages can be learned when the fundamentals are strong.&lt;/li&gt;\n&lt;/ul&gt;",
+      "company_name": "Stripe"
+    },
+    {
+      "id": 8430938,
+      "title": "Analytics Engineer",
+      "absolute_url": "https://stripe.com/jobs/search?gh_jid=8430938",
+      "location": {
+        "name": "New York or San Francisco"
+      },
+      "updated_at": "2026-11-30T18:42:46-05:00",
+      "first_published": "2026-11-30T18:42:46-05:00",
+      "content": "&lt;h2&gt;&lt;strong&gt;Who we are&lt;/strong&gt;&lt;/h2&gt;\n&lt;h3&gt;&lt;strong&gt;About Privy&lt;/strong&gt;&lt;/h3&gt;\n&lt;p&gt;Our mission is to make privacy and user ownership the default online. We build simple, flexible developer tooling that make it easy to build products that put users first. By leveraging modern cryptography, we shift the status quo around digital ownership and protect the accounts and assets of millions of users.&lt;/p&gt;\n&lt;p&gt;Learn more about Privy:&lt;a href=&quot;https://privy.io/blog/announcing-our-acquisition-by-stripe&quot;&gt; Privy and Stripe: Bringing crypto to everyone&lt;/a&gt;&lt;/p&gt;\n&lt;h3&gt;&lt;strong&gt;About the Team&lt;/strong&gt;&lt;/h3&gt;\n&lt;p&gt;Data at Privy is not just about running queries or building reports. We transform messy, high-volume data into scalable systems and clear insights that guide product decisions and business strategy. We design pipelines that are resilient, models that are intuitive, and tools that make data accessible and trustworthy for everyone across the company. We believe in clean abstractions, transparency, and sharing our work so teammates can build on top of it. We push each other to ask sharper questions, test bold ideas, and follow the signal in the data so we can shape better products and empower our customers.&lt;/p&gt;\n&lt;h3&gt;&lt;strong&gt;What you’ll do&lt;/strong&gt;&lt;/h3&gt;\n&lt;p&gt;",
+      "company_name": "Stripe"
+    }
+  ],
+  "meta": {
+    "total": 3
+  }
+}

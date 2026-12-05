@@ -8,11 +8,11 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Co-op Compass — Track every co-op application in one place",
+    default: "Co-op Compass: track co-op and internship applications",
     template: "%s · Co-op Compass",
   },
   description:
-    "A fast, keyboard-friendly board for co-op and internship applications. Paste a posting link, track deadlines, and see where your search stands.",
+    "Track every co-op and internship application on one board, find roles that match your skills, and see where your search stands.",
   applicationName: "Co-op Compass",
 };
 

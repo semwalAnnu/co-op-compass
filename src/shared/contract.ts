@@ -122,3 +122,88 @@ export const ErrorBodySchema = z.object({
 export type ErrorBody = z.infer<typeof ErrorBodySchema>;
 
 export const POSITION_GAP = 1024;
+
+export const JOB_LEVELS = ["INTERNSHIP", "COOP", "NEW_GRAD"] as const;
+export const JobLevelSchema = z.enum(JOB_LEVELS);
+export type JobLevel = z.infer<typeof JobLevelSchema>;
+
+export const JOB_LEVEL_LABELS: Record<JobLevel, string> = {
+  INTERNSHIP: "Internship",
+  COOP: "Co-op",
+  NEW_GRAD: "New grad",
+};
+
+export const JOB_SOURCES = ["GREENHOUSE", "LEVER", "ASHBY"] as const;
+export const JobSourceSchema = z.enum(JOB_SOURCES);
+export type JobSource = z.infer<typeof JobSourceSchema>;
+
+export const TermSchema = z.string().regex(/^(WINTER|SPRING|SUMMER|FALL)_\d{4}$/, "Expected e.g. SUMMER_2027");
+export type Term = z.infer<typeof TermSchema>;
+
+export const JobSchema = z.object({
+  id: z.string(),
+  source: JobSourceSchema,
+  companySlug: z.string(),
+  company: z.string(),
+  title: z.string(),
+  url: z.string(),
+  location: z.string().nullable(),
+  country: z.string().nullable(),
+  workMode: WorkModeSchema.nullable(),
+  level: JobLevelSchema,
+  term: TermSchema.nullable(),
+  tags: z.array(z.string()),
+  postedAt: z.string().nullable(),
+  firstSeenAt: z.string(),
+  lastSeenAt: z.string(),
+});
+export type Job = z.infer<typeof JobSchema>;
+
+export const IngestJobSchema = z.object({
+  externalId: z.string().min(1).max(200),
+  title: z.string().trim().min(1).max(300),
+  url: httpUrl,
+  location: z.string().trim().max(300).nullable(),
+  country: z.string().trim().max(60).nullable(),
+  workMode: WorkModeSchema.nullable(),
+  level: JobLevelSchema,
+  term: TermSchema.nullable(),
+  tags: z.array(z.string().max(60)).max(80),
+  postedAt: z.string().nullable(),
+});
+export type IngestJob = z.infer<typeof IngestJobSchema>;
+
+export const SyncCompanyJobsSchema = z.object({
+  source: JobSourceSchema,
+  companySlug: z.string().trim().min(1).max(120),
+  company: z.string().trim().min(1).max(120),
+  jobs: z.array(IngestJobSchema).max(500),
+});
+export type SyncCompanyJobsInput = z.infer<typeof SyncCompanyJobsSchema>;
+
+export const SyncResultSchema = z.object({
+  inserted: z.number(),
+  updated: z.number(),
+  unchanged: z.number(),
+  deactivated: z.number(),
+});
+export type SyncResult = z.infer<typeof SyncResultSchema>;
+
+export const JobsResponseSchema = z.object({
+  jobs: z.array(JobSchema),
+  refreshedAt: z.string().nullable(),
+});
+export type JobsResponse = z.infer<typeof JobsResponseSchema>;
+
+export const ProfileSchema = z.object({
+  skills: z.array(z.string().trim().min(1).max(60)).max(100),
+  levels: z.array(JobLevelSchema).max(3),
+  terms: z.array(TermSchema).max(8),
+  locations: z.array(z.string().trim().min(1).max(80)).max(10),
+  remoteOk: z.boolean(),
+  updatedAt: z.string(),
+});
+export type Profile = z.infer<typeof ProfileSchema>;
+
+export const UpdateProfileSchema = ProfileSchema.omit({ updatedAt: true });
+export type UpdateProfileInput = z.infer<typeof UpdateProfileSchema>;

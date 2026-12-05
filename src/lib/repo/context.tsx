@@ -5,6 +5,9 @@ import { useAuth } from "@clerk/nextjs";
 import { useQueryClient } from "@tanstack/react-query";
 import { createApiRepo } from "./api-repo";
 import { createDemoRepo, type DemoRepo } from "./demo-repo";
+import { createApiDiscoverRepo } from "./discover-api";
+import { createDemoDiscoverRepo, type DemoDiscoverRepo } from "./discover-demo";
+import type { DiscoverRepo } from "./discover-types";
 import type { ApplicationsRepo } from "./types";
 
 export type RepoContextValue = {
@@ -28,6 +31,18 @@ export function useRepo(): RepoContextValue {
 
 export function RepoContextProvider({ value, children }: { value: RepoContextValue; children: ReactNode }) {
   return <RepoContext.Provider value={value}>{children}</RepoContext.Provider>;
+}
+
+const DiscoverContext = createContext<DiscoverRepo | null>(null);
+
+export function useDiscoverRepo(): DiscoverRepo {
+  const ctx = useContext(DiscoverContext);
+  if (!ctx) throw new Error("useDiscoverRepo must be used inside a RepoProvider");
+  return ctx;
+}
+
+export function DiscoverRepoProvider({ repo, children }: { repo: DiscoverRepo; children: ReactNode }) {
+  return <DiscoverContext.Provider value={repo}>{children}</DiscoverContext.Provider>;
 }
 
 export function LiveRepoProvider({ children }: { children: ReactNode }) {
@@ -54,14 +69,38 @@ export function LiveRepoProvider({ children }: { children: ReactNode }) {
     }),
     [getToken, scope, isLoaded, isSignedIn],
   );
-  return <RepoContext.Provider value={value}>{children}</RepoContext.Provider>;
+  const discover = useMemo(() => createApiDiscoverRepo((options) => getToken(options)), [getToken]);
+  return (
+    <RepoContext.Provider value={value}>
+      <DiscoverContext.Provider value={discover}>{children}</DiscoverContext.Provider>
+    </RepoContext.Provider>
+  );
 }
 
 export function DemoRepoProvider({ children }: { children: ReactNode }) {
   const [repo] = useState<DemoRepo>(() => createDemoRepo({ latency: 220 }));
+  const [discover] = useState<DemoDiscoverRepo>(() => createDemoDiscoverRepo({ latency: 260 }));
+  const queryClient = useQueryClient();
   const value = useMemo<RepoContextValue>(
-    () => ({ repo, mode: "demo", basePath: "/demo", scope: "demo", ready: true, resetDemo: () => repo.reset() }),
-    [repo],
+    () => ({
+      repo,
+      mode: "demo",
+      basePath: "/demo",
+      scope: "demo",
+      ready: true,
+      resetDemo: async () => {
+        await Promise.all([repo.reset(), discover.reset()]);
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: ["profile"] }),
+          queryClient.invalidateQueries({ queryKey: ["jobs"] }),
+        ]);
+      },
+    }),
+    [repo, discover, queryClient],
   );
-  return <RepoContext.Provider value={value}>{children}</RepoContext.Provider>;
+  return (
+    <RepoContext.Provider value={value}>
+      <DiscoverContext.Provider value={discover}>{children}</DiscoverContext.Provider>
+    </RepoContext.Provider>
+  );
 }

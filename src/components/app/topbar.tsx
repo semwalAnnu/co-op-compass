@@ -24,7 +24,7 @@ import { navItems } from "./nav-items";
 export const SEARCH_INPUT_ID = "app-search";
 
 export function Topbar({ account }: { account: ReactNode }) {
-  const { filters, setFilters, openQuickAdd, setPaletteOpen } = useAppState();
+  const { filters, setFilters, openQuickAdd, setPaletteOpen, discoverQuery, setDiscoverQuery } = useAppState();
   const { basePath } = useRepo();
   const pathname = usePathname();
   const router = useRouter();
@@ -33,6 +33,9 @@ export function Topbar({ account }: { account: ReactNode }) {
   const modKey = useModKey();
   const { setTheme } = useTheme();
   const current = [...items].reverse().find((i) => (i.href === basePath ? pathname === basePath : pathname.startsWith(i.href)));
+  const onDiscover = pathname.startsWith(`${basePath}/discover`);
+  const query = onDiscover ? discoverQuery : filters.query;
+  const setQuery = (value: string) => (onDiscover ? setDiscoverQuery(value) : setFilters((f) => ({ ...f, query: value })));
 
   useEffect(() => {
     const el = inputRef.current;
@@ -80,26 +83,25 @@ export function Topbar({ account }: { account: ReactNode }) {
       <div className="relative min-w-0 flex-1 sm:ml-4 sm:max-w-xs lg:max-w-sm">
         <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-ink-faint" aria-hidden />
         <label htmlFor={SEARCH_INPUT_ID} className="sr-only">
-          Search applications
+          {onDiscover ? "Search postings" : "Search applications"}
         </label>
         <input
           ref={inputRef}
           id={SEARCH_INPUT_ID}
           type="search"
           autoComplete="off"
-          placeholder="Search company, role, notes"
-          value={filters.query}
+          placeholder={onDiscover ? "Search roles, companies, skills" : "Search company, role, notes"}
+          value={query}
           onChange={(e) => {
-            const query = e.target.value;
-            setFilters((f) => ({ ...f, query }));
-            if (pathname !== basePath) router.push(basePath);
+            setQuery(e.target.value);
+            if (!onDiscover && pathname !== basePath) router.push(basePath);
           }}
           className="h-8 w-full rounded-md border border-line bg-surface pl-8 pr-14 text-[13px] text-ink shadow-card placeholder:text-ink-faint hover:border-line-strong focus-visible:border-meridian focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-meridian/20 [&::-webkit-search-cancel-button]:hidden"
         />
-        {filters.query ? (
+        {query ? (
           <button
             type="button"
-            onClick={() => setFilters((f) => ({ ...f, query: "" }))}
+            onClick={() => setQuery("")}
             className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-sm p-1 text-ink-muted hover:text-ink"
             aria-label="Clear search"
           >

@@ -1,11 +1,11 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type { D1Database } from '@cloudflare/workers-types';
 
 type Value = null | number | string;
 
-const MIGRATION = resolve(__dirname, '../../../../migrations/0001_init.sql');
+const MIGRATIONS_DIR = resolve(__dirname, '../../../../migrations');
 
 const returnsRows = (sql: string) => /^\s*select\b|\breturning\b/i.test(sql);
 
@@ -53,7 +53,9 @@ class ShimStatement {
 export function createD1(): { db: D1Database; raw: DatabaseSync } {
   const raw = new DatabaseSync(':memory:');
   raw.exec('PRAGMA foreign_keys = ON;');
-  raw.exec(readFileSync(MIGRATION, 'utf8'));
+  for (const file of readdirSync(MIGRATIONS_DIR).filter((f) => f.endsWith('.sql')).sort()) {
+    raw.exec(readFileSync(resolve(MIGRATIONS_DIR, file), 'utf8'));
+  }
 
   const db = {
     prepare: (sql: string) => new ShimStatement(raw, sql),
