@@ -6,6 +6,7 @@ A job application tracker built for co-op and internship searches. Save postings
 
 ## Features
 
+- **Discover** — upload your resume and get fresh internship, co-op and new grad postings ranked by your skills, location and term. The resume is read in your browser and never uploaded
 - **Pipeline board** — Saved → Applied → Interview → Offer / Rejected, with keyboard-accessible drag and drop and a dense table view
 - **Auto-fill from link** — paste a posting URL and the company, role, location and logo are filled in for you
 - **Bulk import** — paste a list of links, review the parsed rows, import them in one go
@@ -22,12 +23,17 @@ A job application tracker built for co-op and internship searches. Save postings
 Browser ── Clerk session token ──▶ Cloudflare Worker (Hono) ──▶ D1 (SQLite)
    │                                       └──▶ KV (rate limiting)
    └── Next.js 16 on Vercel (UI + Clerk auth)
+
+GitHub Actions (daily) ── scripts/ingest ──▶ Greenhouse / Lever / Ashby job boards
+                                └── filtered, tagged postings ──▶ Worker /internal/jobs/sync
 ```
 
 - **Frontend:** Next.js 16 (App Router), React 19, Tailwind CSS v4, Radix UI, TanStack Query, dnd-kit, Recharts
 - **API:** Hono on Cloudflare Workers. Verifies Clerk session JWTs against Clerk's JWKS; the user ID comes only from the verified token
 - **Database:** Cloudflare D1 with SQL migrations in `migrations/`. Board order uses fractional indexing with automatic rebalancing
 - **Rate limiting:** per-user fixed window backed by KV (120 req/min, 20 req/min for link lookups)
+- **Job ingestion:** a daily GitHub Actions job pulls ~145 public company job boards (`data/companies.json`), keeps student and new grad roles, tags skills, term, country and work mode, and syncs them to the worker in small batches. Heavy parsing stays out of the Worker's CPU budget
+- **Matching:** resumes are parsed in the browser (pdf.js, mammoth); only the skills, terms and locations the user confirms are saved. Ranking runs client-side with the same skill vocabulary used to tag postings (`src/shared/skills.ts`, `src/shared/matching.ts`)
 - **Shared contract:** `src/shared/contract.ts` holds the Zod schemas used by both the API and the UI
 
 All of it runs on free tiers (Vercel Hobby, Cloudflare Workers/D1/KV, Clerk).
@@ -67,11 +73,14 @@ The worker reads `CLERK_ISSUER`, `CLERK_JWKS_URL` and `ALLOWED_ORIGINS` from `wr
 | `npm run lint` | ESLint |
 | `npm run build` | Production build of the app |
 | `npm run deploy:worker` | Apply D1 migrations and deploy the API |
+| `npm run ingest` | Pull job boards and sync them to the API (`--dry-run`, `--only=slug,...`) |
+| `npm run ingest:verify` | Check every board in `data/companies.json` is still live |
 
 ## Deployment
 
 - **API:** `npm run deploy:worker` (requires `wrangler login`)
 - **App:** Vercel deploys on push to `main`. Set `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` and `NEXT_PUBLIC_API_URL` (the worker URL)
+- **Job sync:** set the worker secret `INGEST_SECRET`, plus the GitHub secret `INGEST_SECRET` and variable `WORKER_URL`; the `ingest` workflow runs daily and on demand
 - **CI:** GitHub Actions runs lint, typecheck, tests and a build on every push and pull request
 
 ## License
