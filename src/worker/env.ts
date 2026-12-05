@@ -7,6 +7,7 @@ export interface Env {
   CLERK_ISSUER: string;
   ALLOWED_ORIGINS: string;
   MICROLINK_API_KEY?: string;
+  INGEST_SECRET?: string;
 }
 
 export interface AppEnv {

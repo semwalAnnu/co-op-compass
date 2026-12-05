@@ -5,7 +5,7 @@ import { zValidator } from '@hono/zod-validator';
 import type { ZodSchema } from 'zod';
 import type { ErrorBody } from '../../shared/contract';
 
-export type ErrorCode = 'UNAUTHORIZED' | 'NOT_FOUND' | 'VALIDATION' | 'RATE_LIMITED' | 'INTERNAL';
+export type ErrorCode = 'UNAUTHORIZED' | 'NOT_FOUND' | 'VALIDATION' | 'RATE_LIMITED' | 'UNAVAILABLE' | 'INTERNAL';
 
 export class ApiError extends Error {
   constructor(

@@ -1,4 +1,14 @@
-import type { Application, Status, StatusEvent, WorkMode } from '../../shared/contract';
+import type {
+  Application,
+  Job,
+  JobLevel,
+  JobSource,
+  Profile,
+  Status,
+  StatusEvent,
+  Term,
+  WorkMode,
+} from '../../shared/contract';
 
 export interface ApplicationRow {
   id: string;
@@ -68,3 +78,65 @@ export const EDITABLE_COLUMNS = {
   notes: 'notes',
   companyLogo: 'company_logo',
 } as const;
+
+export interface JobRow {
+  id: string;
+  source: JobSource;
+  company_slug: string;
+  company: string;
+  title: string;
+  url: string;
+  location: string | null;
+  country: string | null;
+  work_mode: WorkMode | null;
+  level: JobLevel;
+  term: Term | null;
+  tags: string;
+  posted_at: string | null;
+  first_seen_at: string;
+  last_seen_at: string;
+}
+
+function parseTags(raw: string): string[] {
+  try {
+    const tags: unknown = JSON.parse(raw);
+    return Array.isArray(tags) ? tags.filter((t): t is string => typeof t === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+export const toJob = (row: JobRow): Job => ({
+  id: row.id,
+  source: row.source,
+  companySlug: row.company_slug,
+  company: row.company,
+  title: row.title,
+  url: row.url,
+  location: row.location,
+  country: row.country,
+  workMode: row.work_mode,
+  level: row.level,
+  term: row.term,
+  tags: parseTags(row.tags),
+  postedAt: row.posted_at,
+  firstSeenAt: row.first_seen_at,
+  lastSeenAt: row.last_seen_at,
+});
+
+export interface ProfileRow {
+  data: string;
+  updated_at: string;
+}
+
+export const toProfile = (row: ProfileRow): Profile => {
+  const data = JSON.parse(row.data) as Omit<Profile, 'updatedAt'>;
+  return {
+    skills: data.skills ?? [],
+    levels: data.levels ?? [],
+    terms: data.terms ?? [],
+    locations: data.locations ?? [],
+    remoteOk: data.remoteOk ?? false,
+    updatedAt: row.updated_at,
+  };
+};

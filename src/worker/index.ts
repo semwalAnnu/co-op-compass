@@ -8,6 +8,9 @@ import { rateLimit } from './middleware/rateLimit';
 import { applications } from './routes/applications';
 import { events } from './routes/events';
 import { extract } from './routes/extract';
+import { ingest } from './routes/ingest';
+import { jobs } from './routes/jobs';
+import { profile } from './routes/profile';
 
 export interface AppDeps {
   getJwks?: JwksResolver;
@@ -30,7 +33,7 @@ export function createApp(deps: AppDeps = {}) {
     '*',
     cors({
       origin: (origin, c) => (allowedOrigins(c.env).includes(origin) ? origin : null),
-      allowMethods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+      allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
       allowHeaders: ['Authorization', 'Content-Type'],
       exposeHeaders: ['RateLimit-Limit', 'RateLimit-Remaining', 'RateLimit-Reset', 'Retry-After'],
       maxAge: 600,
@@ -43,6 +46,9 @@ export function createApp(deps: AppDeps = {}) {
 
   app.get('/health', (c) => c.json({ status: 'ok' }));
 
+  // Called by the scheduled ingest job with its own bearer secret, so it sits outside Clerk auth and the user rate limit.
+  app.route('/internal', ingest);
+
   app.use('/v1/*', auth(deps.getJwks));
   app.use(
     '/v1/*',
@@ -54,6 +60,8 @@ export function createApp(deps: AppDeps = {}) {
   app.route('/v1/applications', applications);
   app.route('/v1/events', events);
   app.route('/v1/extract', extract({ timeoutMs: deps.extractTimeoutMs }));
+  app.route('/v1/jobs', jobs);
+  app.route('/v1/profile', profile);
 
   return app;
 }
