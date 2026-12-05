@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Test
+        run: npm run test
+
+      - name: Build
+        run: npm run build
+        env:
+          SKIP_ENV_VALIDATION: 1
+          NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: pk_test_dm9jYWwtYWlyZWRhbGUtODguY2xlcmsuYWNjb3VudHMuZGV2JA
+          NEXT_PUBLIC_API_URL: http://localhost:8787

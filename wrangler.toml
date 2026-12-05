@@ -1,11 +1,26 @@
 name = "co-op-compass"
 main = "src/worker/index.ts"
-compatibility_date = "2024-01-01"
+compatibility_date = "2025-11-01"
 
 [vars]
-ENVIRONMENT = "production"
+ALLOWED_ORIGINS = "https://co-op-compass-tvb6.vercel.app,http://localhost:3000"
+CLERK_ISSUER = "https://vocal-airedale-88.clerk.accounts.dev"
+CLERK_JWKS_URL = "https://vocal-airedale-88.clerk.accounts.dev/.well-known/jwks.json"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "co-op-compass"
+database_id = "fdc727c6-95ee-46f8-a3f9-581f71f10643"
+migrations_dir = "migrations"
 
 [[kv_namespaces]]
-binding = "CARDS"
+binding = "RATE_LIMIT"
 id = "fd0a944815424776a2e9ec8f5e61c840"
 preview_id = "7b8c34d4371844d59debc1bca41271a7"
+
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+[observability.traces]
+enabled = true

@@ -1,61 +1,79 @@
 # Co-op Compass
 
-Co-op Compass is a web application designed to help students and professionals track their job applications. It provides a Kanban-style board to visualize the application process and manage job opportunities effectively.
+A job application tracker built for co-op and internship searches. Save postings from a link, move them through your pipeline on a drag-and-drop board, and see where your search actually stands.
 
-Visit: https://co-op-compass-tvb6.vercel.app
+**Live:** https://co-op-compass-tvb6.vercel.app · **Try it without an account:** https://co-op-compass-tvb6.vercel.app/demo
+
+## Features
+
+- **Pipeline board** — Saved → Applied → Interview → Offer / Rejected, with keyboard-accessible drag and drop and a dense table view
+- **Auto-fill from link** — paste a posting URL and the company, role, location and logo are filled in for you
+- **Bulk import** — paste a list of links, review the parsed rows, import them in one go
+- **Deadlines** — chips turn amber three days out and red when overdue
+- **Status history** — every move is recorded, so each application has a timeline
+- **Analytics** — response rate, pipeline funnel, weekly volume, average days in each stage
+- **Keyboard first** — `N` to add, `/` to search, `⌘K` command menu
+- **Export** — download everything as CSV or JSON
+- **Demo mode** — the full app on sample data, stored only in your browser
 
 ## Architecture
 
-The application is built on a modern, three-tier serverless architecture:
+```
+Browser ── Clerk session token ──▶ Cloudflare Worker (Hono) ──▶ D1 (SQLite)
+   │                                       └──▶ KV (rate limiting)
+   └── Next.js 16 on Vercel (UI + Clerk auth)
+```
 
-1.  **Frontend (UI Layer):** A Next.js 15 application using React 19, Tailwind CSS, and Radix UI.
-2.  **Auth/Proxy Layer:** Next.js API routes (`src/app/api`) that serve as a secure proxy. They use Clerk to authenticate users and then forward requests to a backend worker.
-3.  **Backend (Logic/Data Layer):** A Hono.js application running on Cloudflare Workers (`src/worker/index.ts`). It handles the core business logic and uses a Cloudflare KV namespace named `CARDS` for data persistence.
+- **Frontend:** Next.js 16 (App Router), React 19, Tailwind CSS v4, Radix UI, TanStack Query, dnd-kit, Recharts
+- **API:** Hono on Cloudflare Workers. Verifies Clerk session JWTs against Clerk's JWKS; the user ID comes only from the verified token
+- **Database:** Cloudflare D1 with SQL migrations in `migrations/`. Board order uses fractional indexing with automatic rebalancing
+- **Rate limiting:** per-user fixed window backed by KV (120 req/min, 20 req/min for link lookups)
+- **Shared contract:** `src/shared/contract.ts` holds the Zod schemas used by both the API and the UI
 
-## Getting Started
+All of it runs on free tiers (Vercel Hobby, Cloudflare Workers/D1/KV, Clerk).
 
-To get started with the development, you need to have the following prerequisites installed:
+## Project structure
 
-*   Node.js (v18 or higher)
-*   npm
+```
+src/
+  app/          Next.js routes: landing, /demo, /dashboard, auth pages
+  components/   board, application drawer & forms, analytics, app shell, ui primitives
+  lib/          data repositories (API + demo), analytics, positions, filters, export
+  shared/       API contract shared by frontend and worker
+  worker/       Hono API: routes, auth + rate-limit middleware, D1 repository
+migrations/     D1 schema
+```
 
-### Installation
+## Local development
 
-1.  Clone the repository:
+Requires Node 22+.
 
-    ```bash
-    git clone https://github.com/your-username/co-op-compass.git
-    ```
+```bash
+npm install --legacy-peer-deps
+cp .env.example .env.local          # add your Clerk keys
+npm run db:migrate:local            # create the local D1 database
+npm run dev:worker                  # API on http://localhost:8787
+npm run dev                         # app on http://localhost:3000
+```
 
-2.  Install the dependencies:
+The worker reads `CLERK_ISSUER`, `CLERK_JWKS_URL` and `ALLOWED_ORIGINS` from `wrangler.toml`. Point them at your own Clerk instance if you fork this.
 
-    ```bash
-    npm install
-    ```
+## Scripts
 
-3.  Set up the environment variables:
+| Command | What it does |
+|---|---|
+| `npm run dev` / `npm run dev:worker` | Run the app / the API locally |
+| `npm test` | Unit and component tests (Vitest) |
+| `npm run lint` | ESLint |
+| `npm run build` | Production build of the app |
+| `npm run deploy:worker` | Apply D1 migrations and deploy the API |
 
-    Create a `.env.local` file in the root of the project and add the following environment variables:
+## Deployment
 
-    ```env
-    NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=your-clerk-publishable-key
-    CLERK_SECRET_KEY=your-clerk-secret-key
-    API_SECRET=your-generated-api-secret
-    WORKER_URL=http://localhost:8787 # Or your deployed worker URL
-    ```
+- **API:** `npm run deploy:worker` (requires `wrangler login`)
+- **App:** Vercel deploys on push to `main`. Set `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` and `NEXT_PUBLIC_API_URL` (the worker URL)
+- **CI:** GitHub Actions runs lint, typecheck, tests and a build on every push and pull request
 
-    *   **Clerk Keys:** Get these from the [Clerk Dashboard](https://dashboard.clerk.dev/).
-    *   **API Secret:** Generate a strong random string (e.g., using `openssl rand -hex 32`) and use the same value in your worker configuration.
-    *   **Worker URL:** Point this to your local worker (`http://localhost:8787`) during development or your deployed Cloudflare Worker URL in production.
+## License
 
-4.  Run the development server:
-
-    ```bash
-    npm run dev
-    ```
-
-    The application will be available at `http://localhost:3000`.
-
-## Contributing
-
-Contributions are welcome! Please feel free to submit a pull request or open an issue if you find any bugs or have any suggestions.
+MIT
